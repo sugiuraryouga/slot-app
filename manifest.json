@@ -1,6 +1,6 @@
 {
-  "name": "スロカウント",
-  "short_name": "スロカウント",
+  "name": "カウントアプリ",
+  "short_name": "カウントアプリ",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

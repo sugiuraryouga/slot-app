@@ -1,4 +1,4 @@
-const CACHE_NAME = "slotcount-v1";
+const CACHE_NAME = "slotcount-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
