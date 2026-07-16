@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>スロカウント</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="スロカウント">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1>スロカウント</h1>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="counter" type="button">カウンター</button>
+    <button class="tab-btn" data-tab="balance" type="button">収支</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-counter" class="tab-panel active">
+
+    <div class="machine-bar">
+      <select id="machineSelect" aria-label="機種を選択"></select>
+      <button id="machineAddBtn" class="icon-btn" type="button" title="機種を追加">＋</button>
+      <button id="machineRenameBtn" class="icon-btn" type="button" title="機種名を変更">✎</button>
+      <button id="machineDeleteBtn" class="icon-btn danger" type="button" title="機種を削除">🗑</button>
+    </div>
+
+    <div class="rotation-row">
+      <label for="rotationInput">回転数</label>
+      <input id="rotationInput" type="number" inputmode="numeric" pattern="[0-9]*" placeholder="0">
+    </div>
+
+    <div id="eventGrid" class="event-grid"></div>
+
+    <button id="eventAddBtn" class="add-event-btn" type="button">＋ カウントボタンを追加</button>
+
+    <button id="resetAllBtn" class="reset-all-btn" type="button">全リセット</button>
+  </section>
+
+  <section id="tab-balance" class="tab-panel">
+
+    <form id="balanceForm" class="balance-form">
+      <div class="field">
+        <label for="recordDate">日付</label>
+        <input id="recordDate" type="date" required>
+      </div>
+      <div class="field">
+        <label for="recordInvestment">投資額</label>
+        <input id="recordInvestment" type="number" inputmode="numeric" placeholder="0" required>
+      </div>
+      <div class="field">
+        <label for="recordPayout">回収額</label>
+        <input id="recordPayout" type="number" inputmode="numeric" placeholder="0" required>
+      </div>
+      <div class="field diff-field">
+        <span>差引</span>
+        <span id="recordDiffPreview">±0</span>
+      </div>
+      <button type="submit" class="submit-btn">記録を追加</button>
+    </form>
+
+    <div class="balance-summary">
+      累計収支: <span id="totalDiff">±0</span>
+    </div>
+
+    <ul id="recordList" class="record-list"></ul>
+
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
