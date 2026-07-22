@@ -357,6 +357,8 @@ main {
   color: var(--ink-dim);
   font-size: 0.95rem;
   font-weight: 600;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .field input {
@@ -376,6 +378,7 @@ main {
 .field .machine-bar {
   flex: 1;
   margin-bottom: 0;
+  margin-left: 12px;
   justify-content: flex-end;
 }
 

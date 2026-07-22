@@ -1,5 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import machineList from "../data/machineList.json";
+import { saveMachines } from "../lib/storage";
 import { useMachinesStore } from "./useMachinesStore";
 
 function makeDialog() {
@@ -15,12 +17,12 @@ beforeEach(() => {
 });
 
 describe("useMachinesStore", () => {
-  it("seeds a default machine and selects it", () => {
+  it("seeds the default machine list and selects the first one", () => {
     const dialog = makeDialog();
     const { result } = renderHook(() => useMachinesStore({ dialog }));
 
-    expect(result.current.machines).toHaveLength(1);
-    expect(result.current.currentMachine.name).toBe("機種1");
+    expect(result.current.machines).toHaveLength(machineList.length);
+    expect(result.current.currentMachine.name).toBe(machineList[0]);
   });
 
   it("adds a machine via the prompt dialog and selects it", async () => {
@@ -32,7 +34,7 @@ describe("useMachinesStore", () => {
       await result.current.addMachine();
     });
 
-    expect(result.current.machines).toHaveLength(2);
+    expect(result.current.machines).toHaveLength(machineList.length + 1);
     expect(result.current.currentMachine.name).toBe("マイジャグラーV");
   });
 
@@ -45,7 +47,7 @@ describe("useMachinesStore", () => {
       await result.current.addMachine();
     });
 
-    expect(result.current.machines).toHaveLength(1);
+    expect(result.current.machines).toHaveLength(machineList.length);
   });
 
   it("renames a machine", async () => {
@@ -62,6 +64,7 @@ describe("useMachinesStore", () => {
   });
 
   it("refuses to delete the last remaining machine", async () => {
+    saveMachines([{ id: "only", name: "唯一の機種", buttons: [] }]);
     const dialog = makeDialog();
     const { result } = renderHook(() => useMachinesStore({ dialog }));
     const machineId = result.current.currentMachineId;
@@ -90,7 +93,7 @@ describe("useMachinesStore", () => {
       await result.current.deleteMachine(firstMachineId);
     });
 
-    expect(result.current.machines).toHaveLength(1);
+    expect(result.current.machines).toHaveLength(machineList.length);
     expect(result.current.machines.some((m) => m.id === firstMachineId)).toBe(false);
   });
 
@@ -152,7 +155,7 @@ describe("useMachinesStore", () => {
     expect(onEventButtonDeleted).toHaveBeenCalledWith(machineId, buttonId);
   });
 
-  it("resets machines back to a single default and selects it", async () => {
+  it("resets machines back to the default list and selects the first one", async () => {
     const dialog = makeDialog();
     dialog.openPrompt.mockResolvedValue("2台目");
     const { result } = renderHook(() => useMachinesStore({ dialog }));
@@ -160,14 +163,14 @@ describe("useMachinesStore", () => {
     await act(async () => {
       await result.current.addMachine();
     });
-    expect(result.current.machines).toHaveLength(2);
+    expect(result.current.machines).toHaveLength(machineList.length + 1);
 
     act(() => {
       result.current.resetMachines();
     });
 
-    expect(result.current.machines).toHaveLength(1);
-    expect(result.current.machines[0].name).toBe("機種1");
+    expect(result.current.machines).toHaveLength(machineList.length);
+    expect(result.current.machines[0].name).toBe(machineList[0]);
     expect(result.current.currentMachineId).toBe(result.current.machines[0].id);
   });
 });

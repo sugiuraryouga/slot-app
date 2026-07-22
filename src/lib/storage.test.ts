@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import machineList from "../data/machineList.json";
 import type { BalanceRecord, Machine } from "../types/domain";
 import {
   loadLastMachineId,
@@ -18,21 +19,21 @@ beforeEach(() => {
 });
 
 describe("loadMachines", () => {
-  it("seeds a default machine when the key is absent", () => {
+  it("seeds the default machine list when the key is absent", () => {
     const machines = loadMachines();
-    expect(machines).toHaveLength(1);
-    expect(machines[0]).toMatchObject({ name: "機種1", buttons: [] });
+    expect(machines).toHaveLength(machineList.length);
+    expect(machines[0]).toMatchObject({ name: machineList[0], buttons: [] });
     expect(typeof machines[0].id).toBe("string");
   });
 
-  it("seeds a default machine when the stored JSON is invalid", () => {
+  it("seeds the default machine list when the stored JSON is invalid", () => {
     localStorage.setItem(MACHINES_KEY, "{not valid json");
-    expect(loadMachines()).toHaveLength(1);
+    expect(loadMachines()).toHaveLength(machineList.length);
   });
 
-  it("seeds a default machine when the stored array is empty", () => {
+  it("seeds the default machine list when the stored array is empty", () => {
     localStorage.setItem(MACHINES_KEY, "[]");
-    expect(loadMachines()).toHaveLength(1);
+    expect(loadMachines()).toHaveLength(machineList.length);
   });
 
   it("round-trips a saved machines array exactly", () => {

@@ -1,3 +1,4 @@
+import machineList from "../data/machineList.json";
 import type { BalanceRecord, Machine } from "../types/domain";
 import { uid } from "./id";
 
@@ -6,7 +7,7 @@ const RECORDS_KEY = "slotcount.records.v1";
 const LAST_MACHINE_KEY = "slotcount.lastMachineId.v1";
 
 export function defaultMachines(): Machine[] {
-  return [{ id: uid(), name: "機種1", buttons: [] }];
+  return machineList.map((name) => ({ id: uid(), name, buttons: [] }));
 }
 
 export function loadMachines(): Machine[] {
