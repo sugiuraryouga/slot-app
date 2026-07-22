@@ -1,0 +1,107 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  loadLastMachineId,
+  loadMachines,
+  loadRecords,
+  saveLastMachineId,
+  saveMachines,
+  saveRecords,
+} from "./storage";
+import type { BalanceRecord, Machine } from "../types/domain";
+
+const MACHINES_KEY = "slotcount.machines.v1";
+const RECORDS_KEY = "slotcount.records.v1";
+const LAST_MACHINE_KEY = "slotcount.lastMachineId.v1";
+
+beforeEach(() => {
+  localStorage.clear();
+});
+
+describe("loadMachines", () => {
+  it("seeds a default machine when the key is absent", () => {
+    const machines = loadMachines();
+    expect(machines).toHaveLength(1);
+    expect(machines[0]).toMatchObject({ name: "機種1", buttons: [] });
+    expect(typeof machines[0].id).toBe("string");
+  });
+
+  it("seeds a default machine when the stored JSON is invalid", () => {
+    localStorage.setItem(MACHINES_KEY, "{not valid json");
+    expect(loadMachines()).toHaveLength(1);
+  });
+
+  it("seeds a default machine when the stored array is empty", () => {
+    localStorage.setItem(MACHINES_KEY, "[]");
+    expect(loadMachines()).toHaveLength(1);
+  });
+
+  it("round-trips a saved machines array exactly", () => {
+    const machines: Machine[] = [
+      { id: "m1", name: "ジャグラー", buttons: [{ id: "b1", name: "強チェリー" }] },
+    ];
+    saveMachines(machines);
+    expect(loadMachines()).toEqual(machines);
+  });
+
+  it("parses a pre-existing app.js-format payload (backward compatibility)", () => {
+    // Hand-written JSON shaped exactly like what the old vanilla-JS app would
+    // have written to localStorage, to guard against silently breaking
+    // existing users' data during the TS/React rewrite.
+    const legacyPayload = JSON.stringify([
+      {
+        id: "abc123xyz",
+        name: "マイジャグラーV",
+        buttons: [
+          { id: "btn1", name: "強チェリー" },
+          { id: "btn2", name: "ブドウ" },
+        ],
+      },
+    ]);
+    localStorage.setItem(MACHINES_KEY, legacyPayload);
+    const machines = loadMachines();
+    expect(machines).toHaveLength(1);
+    expect(machines[0].name).toBe("マイジャグラーV");
+    expect(machines[0].buttons).toHaveLength(2);
+  });
+});
+
+describe("loadRecords", () => {
+  it("returns an empty array when the key is absent", () => {
+    expect(loadRecords()).toEqual([]);
+  });
+
+  it("returns an empty array when the stored JSON is invalid", () => {
+    localStorage.setItem(RECORDS_KEY, "not json");
+    expect(loadRecords()).toEqual([]);
+  });
+
+  it("round-trips a saved records array exactly", () => {
+    const records: BalanceRecord[] = [
+      { id: "r1", date: "2026-07-17", investment: 1000, payout: 1500, diff: 500 },
+    ];
+    saveRecords(records);
+    expect(loadRecords()).toEqual(records);
+  });
+
+  it("parses a pre-existing app.js-format payload (backward compatibility)", () => {
+    const legacyPayload = JSON.stringify([
+      { id: "rec1", date: "2026-01-01", investment: 20000, payout: 15000, diff: -5000 },
+    ]);
+    localStorage.setItem(RECORDS_KEY, legacyPayload);
+    expect(loadRecords()).toEqual([
+      { id: "rec1", date: "2026-01-01", investment: 20000, payout: 15000, diff: -5000 },
+    ]);
+  });
+});
+
+describe("last machine id", () => {
+  it("returns null when absent", () => {
+    expect(loadLastMachineId()).toBeNull();
+  });
+
+  it("reads back a raw (non-JSON-encoded) string", () => {
+    saveLastMachineId("machine-42");
+    expect(localStorage.getItem(LAST_MACHINE_KEY)).toBe("machine-42");
+    expect(loadLastMachineId()).toBe("machine-42");
+  });
+});

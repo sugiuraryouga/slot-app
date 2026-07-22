@@ -1,7 +1,7 @@
 // PNG icons for the PWA manifest, built with zlib only (no image libraries installed).
-const fs = require("fs");
-const path = require("path");
-const zlib = require("zlib");
+const fs = require("node:fs");
+const path = require("node:path");
+const zlib = require("node:zlib");
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -87,7 +87,7 @@ function drawIcon(size) {
   const reelWidth = Math.round(size * 0.16);
   const gap = Math.round(size * 0.1);
   const totalWidth = reelCount * reelWidth + (reelCount - 1) * gap;
-  let startX = Math.round((size - totalWidth) / 2);
+  const startX = Math.round((size - totalWidth) / 2);
   const top = Math.round(size * 0.16);
   const bottom = Math.round(size * 0.84);
 
@@ -104,7 +104,7 @@ function drawIcon(size) {
   return rgba;
 }
 
-const outDir = path.join(__dirname, "..", "icons");
+const outDir = path.join(__dirname, "..", "public", "icons");
 if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
 
 for (const size of [180, 192, 512]) {
