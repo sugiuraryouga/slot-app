@@ -1,11 +1,11 @@
-import { uid } from "./id";
 import type { BalanceRecord, Machine } from "../types/domain";
+import { uid } from "./id";
 
 const MACHINES_KEY = "slotcount.machines.v1";
 const RECORDS_KEY = "slotcount.records.v1";
 const LAST_MACHINE_KEY = "slotcount.lastMachineId.v1";
 
-function defaultMachines(): Machine[] {
+export function defaultMachines(): Machine[] {
   return [{ id: uid(), name: "機種1", buttons: [] }];
 }
 

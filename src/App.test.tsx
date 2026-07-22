@@ -71,4 +71,24 @@ describe("App", () => {
     expect(screen.getByText("0")).toBeInTheDocument();
     expect(screen.queryByText("3")).not.toBeInTheDocument();
   });
+
+  it("navigates to settings via the gear icon and reflects a machine added there in other tabs", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: "設定" }));
+    expect(screen.getByText("機種の管理")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "＋ 機種を追加" }));
+    const dialog = screen.getByRole("dialog");
+    await user.type(within(dialog).getByRole("textbox"), "新機種A");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+
+    expect(screen.getByText("新機種A")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "カウンター" }));
+    expect(
+      within(screen.getByLabelText("機種")).getByRole("option", { name: "新機種A" }),
+    ).toBeInTheDocument();
+  });
 });

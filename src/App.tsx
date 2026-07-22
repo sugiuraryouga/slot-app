@@ -1,8 +1,9 @@
 import { useCallback, useState } from "react";
+import { TabBar, type TabKey } from "./components/TabBar";
 import { BalanceTab } from "./components/balance/BalanceTab";
 import { CounterTab } from "./components/counter/CounterTab";
 import { ModalHost } from "./components/modal/ModalHost";
-import { TabBar, type TabKey } from "./components/TabBar";
+import { SettingsTab } from "./components/settings/SettingsTab";
 import { useDialog } from "./hooks/useDialog";
 import { useMachinesStore } from "./hooks/useMachinesStore";
 import { useRecordsStore } from "./hooks/useRecordsStore";
@@ -95,40 +96,84 @@ export function App() {
     });
   }
 
+  async function handleDeleteAllData() {
+    const confirmed = await dialog.openConfirm({
+      title: "全データを削除",
+      message:
+        "登録されている全ての機種・カウントボタン・収支記録を削除します。この操作は元に戻せません。",
+      danger: true,
+    });
+    if (!confirmed) return;
+    machinesStore.resetMachines();
+    recordsStore.resetRecords();
+    setSessionState({});
+  }
+
+  let content: React.ReactNode;
+  if (activeTab === "counter") {
+    content = (
+      <CounterTab
+        machines={machinesStore.machines}
+        currentMachine={machinesStore.currentMachine}
+        currentMachineId={machinesStore.currentMachineId}
+        onSelectMachine={machinesStore.selectMachine}
+        onAddMachine={machinesStore.addMachine}
+        onRenameMachine={machinesStore.renameMachine}
+        onDeleteMachine={machinesStore.deleteMachine}
+        onAddEventButton={machinesStore.addEventButton}
+        onRenameEventButton={machinesStore.renameEventButton}
+        onDeleteEventButton={machinesStore.deleteEventButton}
+        session={session}
+        onRotationChange={handleRotationChange}
+        onIncrement={handleIncrement}
+        onDecrement={handleDecrement}
+        onResetAll={handleResetAll}
+      />
+    );
+  } else if (activeTab === "balance") {
+    content = (
+      <BalanceTab
+        records={recordsStore.records}
+        total={recordsStore.total}
+        dailyTotals={recordsStore.dailyTotals}
+        machines={machinesStore.machines}
+        currentMachineId={machinesStore.currentMachineId}
+        onSelectMachine={machinesStore.selectMachine}
+        onAddMachine={machinesStore.addMachine}
+        onAddRecord={recordsStore.addRecord}
+        onDeleteRecord={recordsStore.deleteRecord}
+      />
+    );
+  } else {
+    content = (
+      <SettingsTab
+        machines={machinesStore.machines}
+        records={recordsStore.records}
+        onAddMachine={machinesStore.addMachine}
+        onRenameMachine={machinesStore.renameMachine}
+        onDeleteMachine={machinesStore.deleteMachine}
+        onDeleteAllData={handleDeleteAllData}
+      />
+    );
+  }
+
   return (
     <>
       <header className="app-header">
-        <h1>カウントアプリ</h1>
+        <div className="app-header-top">
+          <h1>カウントアプリ</h1>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="設定"
+            onClick={() => setActiveTab("settings")}
+          >
+            ⚙
+          </button>
+        </div>
         <TabBar activeTab={activeTab} onChange={setActiveTab} />
       </header>
-      <main>
-        {activeTab === "counter" ? (
-          <CounterTab
-            machines={machinesStore.machines}
-            currentMachine={machinesStore.currentMachine}
-            currentMachineId={machinesStore.currentMachineId}
-            onSelectMachine={machinesStore.selectMachine}
-            onAddMachine={machinesStore.addMachine}
-            onRenameMachine={machinesStore.renameMachine}
-            onDeleteMachine={machinesStore.deleteMachine}
-            onAddEventButton={machinesStore.addEventButton}
-            onRenameEventButton={machinesStore.renameEventButton}
-            onDeleteEventButton={machinesStore.deleteEventButton}
-            session={session}
-            onRotationChange={handleRotationChange}
-            onIncrement={handleIncrement}
-            onDecrement={handleDecrement}
-            onResetAll={handleResetAll}
-          />
-        ) : (
-          <BalanceTab
-            records={recordsStore.records}
-            total={recordsStore.total}
-            onAddRecord={recordsStore.addRecord}
-            onDeleteRecord={recordsStore.deleteRecord}
-          />
-        )}
-      </main>
+      <main>{content}</main>
       <ModalHost dialog={dialog} />
     </>
   );

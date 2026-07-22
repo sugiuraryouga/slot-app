@@ -1,5 +1,4 @@
-import { useCallback, useState } from "react";
-import { computeDiff } from "../lib/diff";
+import { useCallback, useMemo, useState } from "react";
 import { uid } from "../lib/id";
 import { loadRecords, saveRecords } from "../lib/storage";
 import type { BalanceRecord } from "../types/domain";
@@ -10,19 +9,18 @@ type DialogApi = Pick<UseDialogResult, "openConfirm">;
 export function useRecordsStore(dialog: DialogApi) {
   const [records, setRecords] = useState<BalanceRecord[]>(() => loadRecords());
 
-  const addRecord = useCallback((date: string, investment: number, payout: number) => {
-    const newRecord: BalanceRecord = {
-      id: uid(),
-      date,
-      investment,
-      payout,
-      diff: computeDiff(investment, payout),
-    };
+  const addRecord = useCallback((date: string, machineId: string, diff: number) => {
+    const newRecord: BalanceRecord = { id: uid(), date, machineId, diff };
     setRecords((prev) => {
       const next = [...prev, newRecord];
       saveRecords(next);
       return next;
     });
+  }, []);
+
+  const resetRecords = useCallback(() => {
+    setRecords([]);
+    saveRecords([]);
   }, []);
 
   const deleteRecord = useCallback(
@@ -46,7 +44,13 @@ export function useRecordsStore(dialog: DialogApi) {
 
   const total = records.reduce((sum, r) => sum + r.diff, 0);
 
-  return { records, addRecord, deleteRecord, total };
+  const dailyTotals = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const r of records) map[r.date] = (map[r.date] ?? 0) + r.diff;
+    return map;
+  }, [records]);
+
+  return { records, addRecord, deleteRecord, resetRecords, total, dailyTotals };
 }
 
 export type UseRecordsStoreResult = ReturnType<typeof useRecordsStore>;

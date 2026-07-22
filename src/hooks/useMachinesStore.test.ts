@@ -151,4 +151,23 @@ describe("useMachinesStore", () => {
     expect(result.current.currentMachine.buttons).toHaveLength(0);
     expect(onEventButtonDeleted).toHaveBeenCalledWith(machineId, buttonId);
   });
+
+  it("resets machines back to a single default and selects it", async () => {
+    const dialog = makeDialog();
+    dialog.openPrompt.mockResolvedValue("2台目");
+    const { result } = renderHook(() => useMachinesStore({ dialog }));
+
+    await act(async () => {
+      await result.current.addMachine();
+    });
+    expect(result.current.machines).toHaveLength(2);
+
+    act(() => {
+      result.current.resetMachines();
+    });
+
+    expect(result.current.machines).toHaveLength(1);
+    expect(result.current.machines[0].name).toBe("機種1");
+    expect(result.current.currentMachineId).toBe(result.current.machines[0].id);
+  });
 });

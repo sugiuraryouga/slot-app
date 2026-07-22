@@ -1,68 +1,87 @@
 import { useState } from "react";
-import { computeDiff } from "../../lib/diff";
-import { formatDiff } from "../../lib/format";
-import { localDateString } from "../../lib/date";
+import type { Machine } from "../../types/domain";
+
+type Sign = "plus" | "minus";
 
 type BalanceFormProps = {
-  onSubmit: (date: string, investment: number, payout: number) => void;
+  machines: Machine[];
+  currentMachineId: string;
+  onSelectMachine: (machineId: string) => void;
+  onAddMachine: () => void;
+  onSubmit: (machineId: string, diff: number) => void;
 };
 
-export function BalanceForm({ onSubmit }: BalanceFormProps) {
-  const [date, setDate] = useState(() => localDateString());
-  const [investment, setInvestment] = useState("");
-  const [payout, setPayout] = useState("");
-
-  const diffPreview = computeDiff(investment, payout);
+export function BalanceForm({
+  machines,
+  currentMachineId,
+  onSelectMachine,
+  onAddMachine,
+  onSubmit,
+}: BalanceFormProps) {
+  const [sign, setSign] = useState<Sign>("plus");
+  const [amount, setAmount] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const investmentNum = Number(investment);
-    const payoutNum = Number(payout);
-    if (Number.isNaN(investmentNum) || Number.isNaN(payoutNum)) return;
-    onSubmit(date || localDateString(), investmentNum, payoutNum);
-    setInvestment("");
-    setPayout("");
+    const amountNum = Number(amount);
+    if (Number.isNaN(amountNum) || amountNum < 0) return;
+    onSubmit(currentMachineId, sign === "minus" ? -amountNum : amountNum);
+    setAmount("");
   }
 
   return (
     <form className="balance-form" onSubmit={handleSubmit}>
       <div className="field">
-        <label htmlFor="recordDate">日付</label>
-        <input
-          id="recordDate"
-          type="date"
-          required
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
+        <label htmlFor="recordMachine">機種</label>
+        <div className="machine-bar">
+          <select
+            id="recordMachine"
+            aria-label="機種"
+            value={currentMachineId}
+            onChange={(e) => onSelectMachine(e.target.value)}
+          >
+            {machines.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+          <button type="button" className="icon-btn" aria-label="機種を追加" onClick={onAddMachine}>
+            ＋
+          </button>
+        </div>
       </div>
       <div className="field">
-        <label htmlFor="recordInvestment">投資額</label>
-        <input
-          id="recordInvestment"
-          type="number"
-          inputMode="numeric"
-          placeholder="0"
-          required
-          value={investment}
-          onChange={(e) => setInvestment(e.target.value)}
-        />
+        <span>収支</span>
+        <div className="sign-toggle">
+          <button
+            type="button"
+            className={`sign-btn plus${sign === "plus" ? " active" : ""}`}
+            onClick={() => setSign("plus")}
+          >
+            ＋勝ち
+          </button>
+          <button
+            type="button"
+            className={`sign-btn minus${sign === "minus" ? " active" : ""}`}
+            onClick={() => setSign("minus")}
+          >
+            －負け
+          </button>
+        </div>
       </div>
       <div className="field">
-        <label htmlFor="recordPayout">回収額</label>
+        <label htmlFor="recordAmount">金額</label>
         <input
-          id="recordPayout"
+          id="recordAmount"
           type="number"
           inputMode="numeric"
+          min={0}
           placeholder="0"
           required
-          value={payout}
-          onChange={(e) => setPayout(e.target.value)}
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
         />
-      </div>
-      <div className="field diff-field">
-        <span>差引</span>
-        <span>{formatDiff(diffPreview)}</span>
       </div>
       <button type="submit" className="submit-btn">
         記録を追加

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import type { BalanceRecord, Machine } from "../types/domain";
 import {
   loadLastMachineId,
   loadMachines,
@@ -7,7 +8,6 @@ import {
   saveMachines,
   saveRecords,
 } from "./storage";
-import type { BalanceRecord, Machine } from "../types/domain";
 
 const MACHINES_KEY = "slotcount.machines.v1";
 const RECORDS_KEY = "slotcount.records.v1";
@@ -91,6 +91,14 @@ describe("loadRecords", () => {
     expect(loadRecords()).toEqual([
       { id: "rec1", date: "2026-01-01", investment: 20000, payout: 15000, diff: -5000 },
     ]);
+  });
+
+  it("round-trips a new-format record (machineId + diff, no investment/payout)", () => {
+    const records: BalanceRecord[] = [
+      { id: "r2", date: "2026-07-21", machineId: "m1", diff: -3000 },
+    ];
+    saveRecords(records);
+    expect(loadRecords()).toEqual(records);
   });
 });
 

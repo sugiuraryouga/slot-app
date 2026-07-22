@@ -1,4 +1,4 @@
-export type TabKey = "counter" | "balance";
+export type TabKey = "counter" | "balance" | "settings";
 
 type TabBarProps = {
   activeTab: TabKey;

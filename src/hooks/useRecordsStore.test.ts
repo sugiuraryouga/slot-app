@@ -20,19 +20,18 @@ describe("useRecordsStore", () => {
     expect(result.current.total).toBe(0);
   });
 
-  it("adds a record with a computed diff", () => {
+  it("adds a record with the given machineId and diff", () => {
     const dialog = makeDialog();
     const { result } = renderHook(() => useRecordsStore(dialog));
 
     act(() => {
-      result.current.addRecord("2026-07-17", 1000, 1500);
+      result.current.addRecord("2026-07-17", "m1", 500);
     });
 
     expect(result.current.records).toHaveLength(1);
     expect(result.current.records[0]).toMatchObject({
       date: "2026-07-17",
-      investment: 1000,
-      payout: 1500,
+      machineId: "m1",
       diff: 500,
     });
     expect(result.current.total).toBe(500);
@@ -43,11 +42,24 @@ describe("useRecordsStore", () => {
     const { result } = renderHook(() => useRecordsStore(dialog));
 
     act(() => {
-      result.current.addRecord("2026-07-16", 1000, 1500);
-      result.current.addRecord("2026-07-17", 2000, 1000);
+      result.current.addRecord("2026-07-16", "m1", 500);
+      result.current.addRecord("2026-07-17", "m1", -1000);
     });
 
     expect(result.current.total).toBe(-500);
+  });
+
+  it("sums diffs per date across machines for dailyTotals", () => {
+    const dialog = makeDialog();
+    const { result } = renderHook(() => useRecordsStore(dialog));
+
+    act(() => {
+      result.current.addRecord("2026-07-17", "m1", 500);
+      result.current.addRecord("2026-07-17", "m2", -200);
+      result.current.addRecord("2026-07-18", "m1", 1000);
+    });
+
+    expect(result.current.dailyTotals).toEqual({ "2026-07-17": 300, "2026-07-18": 1000 });
   });
 
   it("deletes a record only when the confirm dialog resolves true", async () => {
@@ -55,7 +67,7 @@ describe("useRecordsStore", () => {
     const { result } = renderHook(() => useRecordsStore(dialog));
 
     act(() => {
-      result.current.addRecord("2026-07-17", 1000, 1500);
+      result.current.addRecord("2026-07-17", "m1", 500);
     });
     const recordId = result.current.records[0].id;
 
@@ -70,5 +82,18 @@ describe("useRecordsStore", () => {
       await result.current.deleteRecord(recordId);
     });
     expect(result.current.records).toHaveLength(0);
+  });
+
+  it("resets all records and clears storage", () => {
+    const dialog = makeDialog();
+    const { result } = renderHook(() => useRecordsStore(dialog));
+
+    act(() => {
+      result.current.addRecord("2026-07-17", "m1", 500);
+      result.current.resetRecords();
+    });
+
+    expect(result.current.records).toEqual([]);
+    expect(result.current.total).toBe(0);
   });
 });

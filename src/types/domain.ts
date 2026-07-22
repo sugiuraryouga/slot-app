@@ -12,9 +12,10 @@ export type Machine = {
 export type BalanceRecord = {
   id: string;
   date: string; // "YYYY-MM-DD" (ローカル日付)
-  investment: number;
-  payout: number;
+  machineId?: string; // 新規入力では必須。旧形式のレコードはundefined
   diff: number;
+  investment?: number; // 旧形式(投資/回収入力)専用。新規入力では書き込まない
+  payout?: number; // 旧形式(投資/回収入力)専用。新規入力では書き込まない
 };
 
 export type SessionSlice = {

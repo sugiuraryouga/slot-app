@@ -1,6 +1,12 @@
 import { useCallback, useState } from "react";
 import { uid } from "../lib/id";
-import { loadLastMachineId, loadMachines, saveLastMachineId, saveMachines } from "../lib/storage";
+import {
+  defaultMachines,
+  loadLastMachineId,
+  loadMachines,
+  saveLastMachineId,
+  saveMachines,
+} from "../lib/storage";
 import type { Machine } from "../types/domain";
 import type { UseDialogResult } from "./useDialog";
 
@@ -164,6 +170,13 @@ export function useMachinesStore({
     [currentMachine, currentMachineId, dialog, onEventButtonDeleted],
   );
 
+  const resetMachines = useCallback(() => {
+    const fresh = defaultMachines();
+    setMachines(fresh);
+    saveMachines(fresh);
+    selectMachine(fresh[0].id);
+  }, [selectMachine]);
+
   return {
     machines,
     currentMachine,
@@ -172,6 +185,7 @@ export function useMachinesStore({
     addMachine,
     renameMachine,
     deleteMachine,
+    resetMachines,
     addEventButton,
     renameEventButton,
     deleteEventButton,
