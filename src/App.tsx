@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { TabBar, type TabKey } from "./components/TabBar";
 import { BalanceTab } from "./components/balance/BalanceTab";
+import { ChatTab } from "./components/chat/ChatTab";
 import { CounterTab } from "./components/counter/CounterTab";
 import { ModalHost } from "./components/modal/ModalHost";
 import { SettingsTab } from "./components/settings/SettingsTab";
@@ -144,6 +145,8 @@ export function App() {
         onDeleteRecord={recordsStore.deleteRecord}
       />
     );
+  } else if (activeTab === "chat") {
+    content = <ChatTab machines={machinesStore.machines} records={recordsStore.records} />;
   } else {
     content = (
       <SettingsTab
