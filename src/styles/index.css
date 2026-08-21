@@ -167,6 +167,76 @@ main {
   box-shadow: 0 0 0 3px var(--gold-soft);
 }
 
+.machine-select-trigger {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.machine-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+
+.machine-select-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 70vh;
+}
+
+.machine-select-search {
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.machine-select-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.machine-select-item {
+  width: 100%;
+  padding: 10px 8px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-size: 0.95rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.machine-select-list li:last-child .machine-select-item {
+  border-bottom: none;
+}
+
+.machine-select-item.active {
+  color: var(--gold-deep);
+  font-weight: 700;
+}
+
+.machine-select-empty {
+  padding: 10px 8px;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
 .icon-btn {
   width: 44px;
   height: 44px;

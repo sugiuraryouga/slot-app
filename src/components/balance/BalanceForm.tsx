@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Machine } from "../../types/domain";
+import { MachineSelect } from "../common/MachineSelect";
 
 type Sign = "plus" | "minus";
 
@@ -34,18 +35,12 @@ export function BalanceForm({
       <div className="field">
         <label htmlFor="recordMachine">機種</label>
         <div className="machine-bar">
-          <select
+          <MachineSelect
             id="recordMachine"
-            aria-label="機種"
+            machines={machines}
             value={currentMachineId}
-            onChange={(e) => onSelectMachine(e.target.value)}
-          >
-            {machines.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
+            onChange={onSelectMachine}
+          />
           <button type="button" className="icon-btn" aria-label="機種を追加" onClick={onAddMachine}>
             ＋
           </button>

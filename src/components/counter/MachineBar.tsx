@@ -1,4 +1,5 @@
 import type { Machine } from "../../types/domain";
+import { MachineSelect } from "../common/MachineSelect";
 
 type MachineBarProps = {
   machines: Machine[];
@@ -19,17 +20,7 @@ export function MachineBar({
 }: MachineBarProps) {
   return (
     <div className="machine-bar">
-      <select
-        aria-label="機種"
-        value={currentMachineId}
-        onChange={(e) => onSelect(e.target.value)}
-      >
-        {machines.map((m) => (
-          <option key={m.id} value={m.id}>
-            {m.name}
-          </option>
-        ))}
-      </select>
+      <MachineSelect machines={machines} value={currentMachineId} onChange={onSelect} />
       <button type="button" className="icon-btn" aria-label="機種を追加" onClick={onAdd}>
         ＋
       </button>

@@ -62,7 +62,8 @@ describe("BalanceForm", () => {
       />,
     );
 
-    await user.selectOptions(screen.getByLabelText("機種"), "m2");
+    await user.click(screen.getByLabelText("機種"));
+    await user.click(screen.getByRole("button", { name: "ハナビ" }));
 
     expect(onSelectMachine).toHaveBeenCalledWith("m2");
   });

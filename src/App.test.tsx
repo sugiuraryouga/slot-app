@@ -48,7 +48,8 @@ describe("App", () => {
       screen.getByText("「＋ カウントボタンを追加」から強チェリーなどのボタンを作成できます"),
     ).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText("機種"), machineList[0]);
+    await user.click(screen.getByLabelText("機種"));
+    await user.click(screen.getByRole("button", { name: machineList[0] }));
     expect(screen.getByText("強チェリー")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
   });
@@ -88,8 +89,6 @@ describe("App", () => {
     expect(screen.getByText("新機種A")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "カウンター" }));
-    expect(
-      within(screen.getByLabelText("機種")).getByRole("option", { name: "新機種A" }),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText("機種")).toHaveTextContent("新機種A");
   });
 });

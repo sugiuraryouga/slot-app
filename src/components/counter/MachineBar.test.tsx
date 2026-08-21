@@ -21,7 +21,7 @@ describe("MachineBar", () => {
         onDelete={vi.fn()}
       />,
     );
-    expect(screen.getByLabelText("機種")).toHaveValue("m2");
+    expect(screen.getByLabelText("機種")).toHaveTextContent("機種2");
   });
 
   it("calls onSelect when a different machine is chosen", async () => {
@@ -38,7 +38,8 @@ describe("MachineBar", () => {
       />,
     );
 
-    await user.selectOptions(screen.getByLabelText("機種"), "m2");
+    await user.click(screen.getByLabelText("機種"));
+    await user.click(screen.getByRole("button", { name: "機種2" }));
     expect(onSelect).toHaveBeenCalledWith("m2");
   });
 
