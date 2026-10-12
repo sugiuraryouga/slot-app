@@ -37,6 +37,7 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
+    await user.click(screen.getByRole("button", { name: "カウンター" }));
     await addEventButton(user, "強チェリー");
     tapCard("強チェリー");
     tapCard("強チェリー");
@@ -58,6 +59,7 @@ describe("App", () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
 
+    await user.click(screen.getByRole("button", { name: "カウンター" }));
     await addEventButton(user, "強チェリー");
     tapCard("強チェリー");
     tapCard("強チェリー");
@@ -66,6 +68,7 @@ describe("App", () => {
 
     unmount();
     render(<App />);
+    await user.click(screen.getByRole("button", { name: "カウンター" }));
 
     // The button itself (persisted in machines) survives the reload...
     expect(screen.getByText("強チェリー")).toBeInTheDocument();

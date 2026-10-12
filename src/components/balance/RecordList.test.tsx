@@ -8,8 +8,8 @@ const machines: Machine[] = [{ id: "m1", name: "マイジャグラーV", buttons
 
 const records: BalanceRecord[] = [
   { id: "r1", date: "2026-07-01", investment: 1000, payout: 800, diff: -200 },
-  { id: "r2", date: "2026-07-17", machineId: "m1", diff: 500 },
-  { id: "r3", date: "2026-07-10", machineId: "m9", diff: 0 },
+  { id: "r2", date: "2026-07-17", machineId: "m1", diff: 500, playType: "hyena" },
+  { id: "r3", date: "2026-07-10", machineId: "m9", diff: 0, playType: "settei" },
 ];
 
 describe("RecordList", () => {
@@ -37,6 +37,13 @@ describe("RecordList", () => {
   it("shows a fallback label when the machine no longer exists", () => {
     render(<RecordList records={records} machines={machines} onDelete={vi.fn()} />);
     expect(screen.getByText("(削除済み機種)")).toBeInTheDocument();
+  });
+
+  it("shows the hyena/settei/unclassified playType badge per record", () => {
+    render(<RecordList records={records} machines={machines} onDelete={vi.fn()} />);
+    expect(screen.getByText("ハイエナ")).toBeInTheDocument();
+    expect(screen.getByText("設定狙い")).toBeInTheDocument();
+    expect(screen.getByText("未分類")).toBeInTheDocument();
   });
 
   it("calls onDelete with the record id when its delete button is clicked", async () => {

@@ -97,6 +97,81 @@ describe("useMachinesStore", () => {
     expect(result.current.machines.some((m) => m.id === firstMachineId)).toBe(false);
   });
 
+  it("switches currentMachineId to a remaining machine after deleting the current one", async () => {
+    const dialog = makeDialog();
+    dialog.openConfirm.mockResolvedValue(true);
+    const { result } = renderHook(() => useMachinesStore({ dialog }));
+    const currentMachineId = result.current.currentMachineId;
+
+    await act(async () => {
+      await result.current.deleteMachine(currentMachineId);
+    });
+
+    expect(result.current.currentMachineId).not.toBe(currentMachineId);
+    expect(result.current.machines.some((m) => m.id === result.current.currentMachineId)).toBe(
+      true,
+    );
+    expect(result.current.currentMachine.id).toBe(result.current.currentMachineId);
+  });
+
+  it("deletes multiple machines at once when confirmed", async () => {
+    const dialog = makeDialog();
+    dialog.openConfirm.mockResolvedValue(true);
+    const { result } = renderHook(() => useMachinesStore({ dialog }));
+    const [id1, id2] = [result.current.machines[0].id, result.current.machines[1].id];
+
+    await act(async () => {
+      await result.current.deleteMachines([id1, id2]);
+    });
+
+    expect(result.current.machines).toHaveLength(machineList.length - 2);
+    expect(result.current.machines.some((m) => m.id === id1)).toBe(false);
+    expect(result.current.machines.some((m) => m.id === id2)).toBe(false);
+  });
+
+  it("does not delete anything when the bulk-delete confirmation is cancelled", async () => {
+    const dialog = makeDialog();
+    dialog.openConfirm.mockResolvedValue(false);
+    const { result } = renderHook(() => useMachinesStore({ dialog }));
+    const id1 = result.current.machines[0].id;
+
+    await act(async () => {
+      await result.current.deleteMachines([id1]);
+    });
+
+    expect(result.current.machines).toHaveLength(machineList.length);
+  });
+
+  it("refuses to bulk-delete when it would remove every machine", async () => {
+    const dialog = makeDialog();
+    const { result } = renderHook(() => useMachinesStore({ dialog }));
+    const allIds = result.current.machines.map((m) => m.id);
+
+    await act(async () => {
+      await result.current.deleteMachines(allIds);
+    });
+
+    expect(dialog.openAlert).toHaveBeenCalledTimes(1);
+    expect(dialog.openConfirm).not.toHaveBeenCalled();
+    expect(result.current.machines).toHaveLength(machineList.length);
+  });
+
+  it("notifies onMachineDeleted for each machine removed in a bulk delete", async () => {
+    const dialog = makeDialog();
+    dialog.openConfirm.mockResolvedValue(true);
+    const onMachineDeleted = vi.fn();
+    const { result } = renderHook(() => useMachinesStore({ dialog, onMachineDeleted }));
+    const [id1, id2] = [result.current.machines[0].id, result.current.machines[1].id];
+
+    await act(async () => {
+      await result.current.deleteMachines([id1, id2]);
+    });
+
+    expect(onMachineDeleted).toHaveBeenCalledWith(id1);
+    expect(onMachineDeleted).toHaveBeenCalledWith(id2);
+    expect(onMachineDeleted).toHaveBeenCalledTimes(2);
+  });
+
   it("notifies onMachineDeleted after a successful delete", async () => {
     const dialog = makeDialog();
     dialog.openPrompt.mockResolvedValue("2台目");

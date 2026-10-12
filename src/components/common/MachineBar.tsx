@@ -1,5 +1,5 @@
 import type { Machine } from "../../types/domain";
-import { MachineSelect } from "../common/MachineSelect";
+import { MachineSelect } from "./MachineSelect";
 
 type MachineBarProps = {
   machines: Machine[];
@@ -8,6 +8,7 @@ type MachineBarProps = {
   onAdd: () => void;
   onRename: (machineId: string) => void;
   onDelete: (machineId: string) => void;
+  id?: string;
 };
 
 export function MachineBar({
@@ -17,10 +18,11 @@ export function MachineBar({
   onAdd,
   onRename,
   onDelete,
+  id,
 }: MachineBarProps) {
   return (
     <div className="machine-bar">
-      <MachineSelect machines={machines} value={currentMachineId} onChange={onSelect} />
+      <MachineSelect id={id} machines={machines} value={currentMachineId} onChange={onSelect} />
       <button type="button" className="icon-btn" aria-label="機種を追加" onClick={onAdd}>
         ＋
       </button>

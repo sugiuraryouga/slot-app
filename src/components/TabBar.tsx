@@ -6,8 +6,8 @@ type TabBarProps = {
 };
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: "counter", label: "カウンター" },
   { key: "balance", label: "収支" },
+  { key: "counter", label: "カウンター" },
   { key: "chat", label: "チャット" },
 ];
 

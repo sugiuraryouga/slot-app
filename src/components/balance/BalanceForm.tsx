@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { Machine } from "../../types/domain";
-import { MachineSelect } from "../common/MachineSelect";
+import type { Machine, PlayType } from "../../types/domain";
+import { MachineBar } from "../common/MachineBar";
 
 type Sign = "plus" | "minus";
 
@@ -9,7 +9,9 @@ type BalanceFormProps = {
   currentMachineId: string;
   onSelectMachine: (machineId: string) => void;
   onAddMachine: () => void;
-  onSubmit: (machineId: string, diff: number) => void;
+  onRenameMachine: (machineId: string) => void;
+  onDeleteMachine: (machineId: string) => void;
+  onSubmit: (machineId: string, diff: number, playType: PlayType) => void;
 };
 
 export function BalanceForm({
@@ -17,16 +19,19 @@ export function BalanceForm({
   currentMachineId,
   onSelectMachine,
   onAddMachine,
+  onRenameMachine,
+  onDeleteMachine,
   onSubmit,
 }: BalanceFormProps) {
   const [sign, setSign] = useState<Sign>("plus");
   const [amount, setAmount] = useState("");
+  const [playType, setPlayType] = useState<PlayType>("hyena");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const amountNum = Number(amount);
     if (Number.isNaN(amountNum) || amountNum < 0) return;
-    onSubmit(currentMachineId, sign === "minus" ? -amountNum : amountNum);
+    onSubmit(currentMachineId, sign === "minus" ? -amountNum : amountNum, playType);
     setAmount("");
   }
 
@@ -34,15 +39,32 @@ export function BalanceForm({
     <form className="balance-form" onSubmit={handleSubmit}>
       <div className="field">
         <label htmlFor="recordMachine">機種</label>
-        <div className="machine-bar">
-          <MachineSelect
-            id="recordMachine"
-            machines={machines}
-            value={currentMachineId}
-            onChange={onSelectMachine}
-          />
-          <button type="button" className="icon-btn" aria-label="機種を追加" onClick={onAddMachine}>
-            ＋
+        <MachineBar
+          id="recordMachine"
+          machines={machines}
+          currentMachineId={currentMachineId}
+          onSelect={onSelectMachine}
+          onAdd={onAddMachine}
+          onRename={onRenameMachine}
+          onDelete={onDeleteMachine}
+        />
+      </div>
+      <div className="field">
+        <span>種別</span>
+        <div className="playtype-toggle">
+          <button
+            type="button"
+            className={`playtype-btn hyena${playType === "hyena" ? " active" : ""}`}
+            onClick={() => setPlayType("hyena")}
+          >
+            ハイエナ
+          </button>
+          <button
+            type="button"
+            className={`playtype-btn settei${playType === "settei" ? " active" : ""}`}
+            onClick={() => setPlayType("settei")}
+          >
+            設定狙い
           </button>
         </div>
       </div>
@@ -69,6 +91,7 @@ export function BalanceForm({
         <label htmlFor="recordAmount">金額</label>
         <input
           id="recordAmount"
+          className="amount-input"
           type="number"
           inputMode="numeric"
           min={0}

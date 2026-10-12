@@ -94,14 +94,39 @@ export function useMachinesStore({
         danger: true,
       });
       if (!confirmed) return;
-      let nextCurrentId: string | null = null;
-      setMachines((prev) => {
-        const next = prev.filter((m) => m.id !== machineId);
-        saveMachines(next);
-        nextCurrentId = next[0]?.id ?? null;
-        return next;
-      });
+      const next = machines.filter((m) => m.id !== machineId);
+      setMachines(next);
+      saveMachines(next);
       onMachineDeleted?.(machineId);
+      const nextCurrentId = next[0]?.id;
+      if (nextCurrentId) selectMachine(nextCurrentId);
+    },
+    [dialog, machines, onMachineDeleted, selectMachine],
+  );
+
+  const deleteMachines = useCallback(
+    async (machineIds: string[]) => {
+      const targetIds = machines.filter((m) => machineIds.includes(m.id)).map((m) => m.id);
+      if (targetIds.length === 0) return;
+      if (targetIds.length >= machines.length) {
+        await dialog.openAlert({
+          title: "削除できません",
+          message: "最後の機種は削除できません",
+        });
+        return;
+      }
+      const confirmed = await dialog.openConfirm({
+        title: "機種を削除",
+        message: `選択した${targetIds.length}件の機種を削除しますか？(ボタン構成も削除されます)`,
+        danger: true,
+      });
+      if (!confirmed) return;
+      const idSet = new Set(targetIds);
+      const next = machines.filter((m) => !idSet.has(m.id));
+      setMachines(next);
+      saveMachines(next);
+      for (const id of targetIds) onMachineDeleted?.(id);
+      const nextCurrentId = next[0]?.id;
       if (nextCurrentId) selectMachine(nextCurrentId);
     },
     [dialog, machines, onMachineDeleted, selectMachine],
@@ -185,6 +210,7 @@ export function useMachinesStore({
     addMachine,
     renameMachine,
     deleteMachine,
+    deleteMachines,
     resetMachines,
     addEventButton,
     renameEventButton,

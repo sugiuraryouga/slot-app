@@ -5,6 +5,12 @@ export function localDateString(d: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+export function monthsAgoDateString(months: number, from: Date = new Date()): string {
+  const d = new Date(from);
+  d.setMonth(d.getMonth() - months);
+  return localDateString(d);
+}
+
 export function daysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
 }

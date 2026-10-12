@@ -13,8 +13,14 @@ import type { SessionSlice, SessionState } from "./types/domain";
 const EMPTY_SESSION: SessionSlice = { rotation: "", events: {} };
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<TabKey>("counter");
+  const [activeTab, setActiveTab] = useState<TabKey>("balance");
+  const [tabResetKey, setTabResetKey] = useState(0);
   const [sessionState, setSessionState] = useState<SessionState>({});
+
+  function handleTabChange(tab: TabKey) {
+    setActiveTab(tab);
+    setTabResetKey((prev) => prev + 1);
+  }
 
   const dialog = useDialog();
 
@@ -141,6 +147,8 @@ export function App() {
         currentMachineId={machinesStore.currentMachineId}
         onSelectMachine={machinesStore.selectMachine}
         onAddMachine={machinesStore.addMachine}
+        onRenameMachine={machinesStore.renameMachine}
+        onDeleteMachine={machinesStore.deleteMachine}
         onAddRecord={recordsStore.addRecord}
         onDeleteRecord={recordsStore.deleteRecord}
       />
@@ -155,13 +163,14 @@ export function App() {
         onAddMachine={machinesStore.addMachine}
         onRenameMachine={machinesStore.renameMachine}
         onDeleteMachine={machinesStore.deleteMachine}
+        onDeleteMachines={machinesStore.deleteMachines}
         onDeleteAllData={handleDeleteAllData}
       />
     );
   }
 
   return (
-    <>
+    <div className="app-shell">
       <header className="app-header">
         <div className="app-header-top">
           <h1>カウントアプリ</h1>
@@ -169,15 +178,15 @@ export function App() {
             type="button"
             className="icon-btn"
             aria-label="設定"
-            onClick={() => setActiveTab("settings")}
+            onClick={() => handleTabChange("settings")}
           >
             ⚙
           </button>
         </div>
-        <TabBar activeTab={activeTab} onChange={setActiveTab} />
+        <TabBar activeTab={activeTab} onChange={handleTabChange} />
       </header>
-      <main>{content}</main>
+      <main key={tabResetKey}>{content}</main>
       <ModalHost dialog={dialog} />
-    </>
+    </div>
   );
 }

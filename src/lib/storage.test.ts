@@ -101,6 +101,24 @@ describe("loadRecords", () => {
     saveRecords(records);
     expect(loadRecords()).toEqual(records);
   });
+
+  it("round-trips a record including playType", () => {
+    const records: BalanceRecord[] = [
+      { id: "r3", date: "2026-07-22", machineId: "m1", diff: 1200, playType: "hyena" },
+    ];
+    saveRecords(records);
+    expect(loadRecords()).toEqual(records);
+  });
+
+  it("loads existing records that predate the playType field without error", () => {
+    const legacyPayload = JSON.stringify([
+      { id: "r4", date: "2026-07-23", machineId: "m1", diff: 800 },
+    ]);
+    localStorage.setItem(RECORDS_KEY, legacyPayload);
+    const records = loadRecords();
+    expect(records).toHaveLength(1);
+    expect(records[0].playType).toBeUndefined();
+  });
 });
 
 describe("last machine id", () => {

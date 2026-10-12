@@ -25,7 +25,7 @@ describe("useRecordsStore", () => {
     const { result } = renderHook(() => useRecordsStore(dialog));
 
     act(() => {
-      result.current.addRecord("2026-07-17", "m1", 500);
+      result.current.addRecord("2026-07-17", "m1", 500, "hyena");
     });
 
     expect(result.current.records).toHaveLength(1);
@@ -33,6 +33,7 @@ describe("useRecordsStore", () => {
       date: "2026-07-17",
       machineId: "m1",
       diff: 500,
+      playType: "hyena",
     });
     expect(result.current.total).toBe(500);
   });
@@ -42,8 +43,8 @@ describe("useRecordsStore", () => {
     const { result } = renderHook(() => useRecordsStore(dialog));
 
     act(() => {
-      result.current.addRecord("2026-07-16", "m1", 500);
-      result.current.addRecord("2026-07-17", "m1", -1000);
+      result.current.addRecord("2026-07-16", "m1", 500, "hyena");
+      result.current.addRecord("2026-07-17", "m1", -1000, "settei");
     });
 
     expect(result.current.total).toBe(-500);
@@ -54,9 +55,9 @@ describe("useRecordsStore", () => {
     const { result } = renderHook(() => useRecordsStore(dialog));
 
     act(() => {
-      result.current.addRecord("2026-07-17", "m1", 500);
-      result.current.addRecord("2026-07-17", "m2", -200);
-      result.current.addRecord("2026-07-18", "m1", 1000);
+      result.current.addRecord("2026-07-17", "m1", 500, "hyena");
+      result.current.addRecord("2026-07-17", "m2", -200, "settei");
+      result.current.addRecord("2026-07-18", "m1", 1000, "hyena");
     });
 
     expect(result.current.dailyTotals).toEqual({ "2026-07-17": 300, "2026-07-18": 1000 });
@@ -67,7 +68,7 @@ describe("useRecordsStore", () => {
     const { result } = renderHook(() => useRecordsStore(dialog));
 
     act(() => {
-      result.current.addRecord("2026-07-17", "m1", 500);
+      result.current.addRecord("2026-07-17", "m1", 500, "hyena");
     });
     const recordId = result.current.records[0].id;
 
@@ -89,7 +90,7 @@ describe("useRecordsStore", () => {
     const { result } = renderHook(() => useRecordsStore(dialog));
 
     act(() => {
-      result.current.addRecord("2026-07-17", "m1", 500);
+      result.current.addRecord("2026-07-17", "m1", 500, "hyena");
       result.current.resetRecords();
     });
 

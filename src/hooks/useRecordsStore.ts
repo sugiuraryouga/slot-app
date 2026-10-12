@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { uid } from "../lib/id";
 import { loadRecords, saveRecords } from "../lib/storage";
-import type { BalanceRecord } from "../types/domain";
+import type { BalanceRecord, PlayType } from "../types/domain";
 import type { UseDialogResult } from "./useDialog";
 
 type DialogApi = Pick<UseDialogResult, "openConfirm">;
@@ -9,14 +9,17 @@ type DialogApi = Pick<UseDialogResult, "openConfirm">;
 export function useRecordsStore(dialog: DialogApi) {
   const [records, setRecords] = useState<BalanceRecord[]>(() => loadRecords());
 
-  const addRecord = useCallback((date: string, machineId: string, diff: number) => {
-    const newRecord: BalanceRecord = { id: uid(), date, machineId, diff };
-    setRecords((prev) => {
-      const next = [...prev, newRecord];
-      saveRecords(next);
-      return next;
-    });
-  }, []);
+  const addRecord = useCallback(
+    (date: string, machineId: string, diff: number, playType: PlayType) => {
+      const newRecord: BalanceRecord = { id: uid(), date, machineId, diff, playType };
+      setRecords((prev) => {
+        const next = [...prev, newRecord];
+        saveRecords(next);
+        return next;
+      });
+    },
+    [],
+  );
 
   const resetRecords = useCallback(() => {
     setRecords([]);

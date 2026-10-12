@@ -4,6 +4,7 @@ import {
   daysInMonth,
   firstWeekdayOfMonth,
   localDateString,
+  monthsAgoDateString,
   shiftMonth,
 } from "./date";
 
@@ -24,6 +25,18 @@ describe("localDateString", () => {
     // shift forward to 2026-01-06. localDateString must not do that.
     const d = new Date(2026, 0, 5, 23, 30);
     expect(localDateString(d)).toBe("2026-01-05");
+  });
+});
+
+describe("monthsAgoDateString", () => {
+  it("subtracts whole months from the given date", () => {
+    const d = new Date(2026, 6, 17); // 2026-07-17 local
+    expect(monthsAgoDateString(1, d)).toBe("2026-06-17");
+  });
+
+  it("rolls back across a year boundary", () => {
+    const d = new Date(2026, 0, 15); // 2026-01-15 local
+    expect(monthsAgoDateString(1, d)).toBe("2025-12-15");
   });
 });
 

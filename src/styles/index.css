@@ -41,7 +41,7 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background: #e5e0d4;
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
   height: 100%;
@@ -58,6 +58,15 @@ body {
 
 #root {
   min-height: 100%;
+}
+
+.app-shell {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg);
+  box-shadow: var(--shadow-lg);
+  position: relative;
 }
 
 button, select, input {
@@ -146,6 +155,7 @@ main {
   display: flex;
   gap: 8px;
   margin-bottom: 16px;
+  min-width: 0;
 }
 
 .machine-bar select {
@@ -431,7 +441,7 @@ main {
   white-space: nowrap;
 }
 
-.field input {
+.amount-input {
   background: transparent;
   border: none;
   color: var(--ink);
@@ -441,7 +451,7 @@ main {
   width: 55%;
 }
 
-.field input:focus {
+.amount-input:focus {
   outline: none;
 }
 
@@ -453,6 +463,10 @@ main {
 }
 
 .field .sign-toggle {
+  flex-shrink: 0;
+}
+
+.field .playtype-toggle {
   flex-shrink: 0;
 }
 
@@ -557,6 +571,83 @@ main {
   font-size: 0.9rem;
 }
 
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-soft);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+}
+
+.playtype-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-dim);
+  flex-shrink: 0;
+}
+
+.playtype-badge.hyena {
+  background: var(--gold-soft);
+  color: var(--gold-deep);
+}
+
+.playtype-badge.settei {
+  background: rgba(70, 130, 180, .15);
+  color: steelblue;
+}
+
+.machine-breakdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.machine-breakdown-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  font-family: inherit;
+}
+
+.machine-breakdown-item:active {
+  background: var(--surface-soft);
+}
+
+.mb-name {
+  flex: 1 100%;
+  font-weight: 700;
+}
+
+.mb-total {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.mb-total.positive { color: var(--green); }
+.mb-total.negative { color: var(--red); }
+
+.mb-count,
+.mb-hyena,
+.mb-settei {
+  font-size: 0.85rem;
+  color: var(--ink-dim);
+}
+
 /* Modal dialogs (add/rename/delete confirmation) */
 
 .app-modal-overlay {
@@ -601,6 +692,7 @@ main {
   background: var(--bg);
   color: var(--ink);
   font-size: 1rem;
+  text-align: left;
 }
 
 .app-modal-input:focus {
@@ -765,6 +857,33 @@ main {
   color: #fff;
 }
 
+.playtype-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.playtype-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.playtype-btn.hyena.active {
+  background: var(--gold-deep);
+  border-color: var(--gold-deep);
+  color: #fff;
+}
+
+.playtype-btn.settei.active {
+  background: steelblue;
+  border-color: steelblue;
+  color: #fff;
+}
+
 /* Settings */
 
 .settings-section-title {
@@ -805,6 +924,64 @@ main {
   color: var(--ink);
 }
 
+.machine-filter-input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.machine-filter-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+
+.machine-manage-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.machine-manage-checkbox input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold-deep);
+  flex-shrink: 0;
+}
+
+.select-mode-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-dim);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.select-mode-btn:active {
+  background: var(--surface-soft);
+}
+
+.machine-bulk-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.machine-bulk-actions .submit-btn,
+.machine-bulk-actions .danger-btn {
+  margin-top: 0;
+}
+
 .danger-btn {
   width: 100%;
   margin-top: 12px;
@@ -820,6 +997,12 @@ main {
 
 .danger-btn:active {
   transform: scale(.97);
+  box-shadow: none;
+}
+
+.danger-btn:disabled {
+  background: var(--border);
+  color: var(--ink-dim);
   box-shadow: none;
 }
 
@@ -900,6 +1083,7 @@ main {
   color: var(--ink);
   font-size: 1rem;
   box-shadow: var(--shadow-sm);
+  text-align: left;
 }
 
 .chat-input:focus-visible {

@@ -1,6 +1,6 @@
 import type { Machine, SessionSlice } from "../../types/domain";
+import { MachineBar } from "../common/MachineBar";
 import { EventGrid } from "./EventGrid";
-import { MachineBar } from "./MachineBar";
 import { RotationInput } from "./RotationInput";
 
 type CounterTabProps = {

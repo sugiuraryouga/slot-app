@@ -1,5 +1,5 @@
 import { formatDiff } from "../../lib/format";
-import type { BalanceRecord, Machine } from "../../types/domain";
+import type { BalanceRecord, Machine, PlayType } from "../../types/domain";
 
 type RecordListProps = {
   records: BalanceRecord[];
@@ -10,6 +10,12 @@ type RecordListProps = {
 function machineName(machines: Machine[], machineId: string | undefined): string {
   if (!machineId) return "-";
   return machines.find((m) => m.id === machineId)?.name ?? "(削除済み機種)";
+}
+
+function playTypeLabel(playType: PlayType | undefined): string {
+  if (playType === "hyena") return "ハイエナ";
+  if (playType === "settei") return "設定狙い";
+  return "未分類";
 }
 
 export function RecordList({ records, machines, onDelete }: RecordListProps) {
@@ -32,6 +38,9 @@ export function RecordList({ records, machines, onDelete }: RecordListProps) {
           ) : (
             <span className="rec-machine">{machineName(machines, rec.machineId)}</span>
           )}
+          <span className={`playtype-badge ${rec.playType ?? "none"}`}>
+            {playTypeLabel(rec.playType)}
+          </span>
           <span className={`rec-diff ${rec.diff >= 0 ? "positive" : "negative"}`}>
             {formatDiff(rec.diff)}
           </span>

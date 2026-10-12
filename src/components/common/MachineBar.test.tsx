@@ -67,4 +67,19 @@ describe("MachineBar", () => {
     expect(onRename).toHaveBeenCalledWith("m1");
     expect(onDelete).toHaveBeenCalledWith("m1");
   });
+
+  it("forwards the id prop to the machine select trigger", () => {
+    render(
+      <MachineBar
+        id="recordMachine"
+        machines={machines}
+        currentMachineId="m1"
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onRename={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText("機種")).toHaveAttribute("id", "recordMachine");
+  });
 });
