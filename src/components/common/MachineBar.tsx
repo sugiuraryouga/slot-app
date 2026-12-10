@@ -6,41 +6,16 @@ type MachineBarProps = {
   currentMachineId: string;
   onSelect: (machineId: string) => void;
   onAdd: () => void;
-  onRename: (machineId: string) => void;
-  onDelete: (machineId: string) => void;
   id?: string;
 };
 
-export function MachineBar({
-  machines,
-  currentMachineId,
-  onSelect,
-  onAdd,
-  onRename,
-  onDelete,
-  id,
-}: MachineBarProps) {
+// 機種の改名・削除は設定画面で行う。ここでは選択と追加のみ
+export function MachineBar({ machines, currentMachineId, onSelect, onAdd, id }: MachineBarProps) {
   return (
     <div className="machine-bar">
       <MachineSelect id={id} machines={machines} value={currentMachineId} onChange={onSelect} />
       <button type="button" className="icon-btn" aria-label="機種を追加" onClick={onAdd}>
         ＋
-      </button>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label="機種名を変更"
-        onClick={() => onRename(currentMachineId)}
-      >
-        ✎
-      </button>
-      <button
-        type="button"
-        className="icon-btn danger"
-        aria-label="機種を削除"
-        onClick={() => onDelete(currentMachineId)}
-      >
-        🗑
       </button>
     </div>
   );

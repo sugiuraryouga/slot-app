@@ -1,10 +1,17 @@
 import { useState } from "react";
+import { useImeSafeQuery } from "../../hooks/useImeSafeQuery";
 import { buildExportPayload } from "../../lib/exportData";
-import type { BalanceRecord, Machine } from "../../types/domain";
+import type { BalanceBaseline, BalanceRecord, DailyHours, Machine } from "../../types/domain";
+import { SlolabLink } from "../common/SlolabLink";
+import { BaselineForm } from "./BaselineForm";
 
 type SettingsTabProps = {
   machines: Machine[];
   records: BalanceRecord[];
+  dailyHours: DailyHours;
+  baseline: BalanceBaseline;
+  addedHours: number;
+  onSaveBaseline: (baseline: BalanceBaseline) => void;
   onAddMachine: () => void;
   onRenameMachine: (machineId: string) => void;
   onDeleteMachine: (machineId: string) => void;
@@ -15,13 +22,17 @@ type SettingsTabProps = {
 export function SettingsTab({
   machines,
   records,
+  dailyHours,
+  baseline,
+  addedHours,
+  onSaveBaseline,
   onAddMachine,
   onRenameMachine,
   onDeleteMachine,
   onDeleteMachines,
   onDeleteAllData,
 }: SettingsTabProps) {
-  const [query, setQuery] = useState("");
+  const { query, inputProps: queryInputProps } = useImeSafeQuery();
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
@@ -51,7 +62,7 @@ export function SettingsTab({
   }
 
   function handleExport() {
-    const payload = buildExportPayload(machines, records);
+    const payload = buildExportPayload(machines, records, dailyHours, baseline, addedHours);
     const blob = new Blob([payload], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -63,13 +74,18 @@ export function SettingsTab({
 
   return (
     <section className="tab-panel active">
+      <h2 className="settings-section-title">収支の初期値</h2>
+      <p className="settings-hint">
+        アプリ導入前までの累計。収支タブの累計収支・稼働・時給に加算されます
+      </p>
+      <BaselineForm baseline={baseline} onSave={onSaveBaseline} />
+
       <h2 className="settings-section-title">機種の管理</h2>
       <input
         type="text"
         className="machine-filter-input"
         placeholder="機種名で検索"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        {...queryInputProps}
       />
       {filteredMachines.length === 0 ? (
         <p className="empty-hint">該当する機種がありません</p>
@@ -90,6 +106,7 @@ export function SettingsTab({
             ) : (
               <li key={m.id} className="machine-manage-item">
                 <span className="machine-manage-name">{m.name}</span>
+                <SlolabLink variant="icon" machineName={m.name} />
                 <button
                   type="button"
                   className="icon-btn"
@@ -131,11 +148,7 @@ export function SettingsTab({
           <button type="button" className="add-event-btn" onClick={onAddMachine}>
             ＋ 機種を追加
           </button>
-          <button
-            type="button"
-            className="select-mode-btn"
-            onClick={() => setSelectMode(true)}
-          >
+          <button type="button" className="select-mode-btn" onClick={() => setSelectMode(true)}>
             チェックリストで削除する機種を選ぶ
           </button>
         </>

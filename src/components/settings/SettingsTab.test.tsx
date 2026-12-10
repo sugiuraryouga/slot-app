@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import slolabMachines from "../../data/slolabMachines.json";
 import type { BalanceRecord, Machine } from "../../types/domain";
 import { SettingsTab } from "./SettingsTab";
 
@@ -15,6 +16,10 @@ function renderSettings(overrides: Partial<Parameters<typeof SettingsTab>[0]> = 
   const props = {
     machines,
     records,
+    dailyHours: {},
+    baseline: { hours: 452.5, diff: 0 },
+    addedHours: 0,
+    onSaveBaseline: vi.fn(),
     onAddMachine: vi.fn(),
     onRenameMachine: vi.fn(),
     onDeleteMachine: vi.fn(),
@@ -69,6 +74,25 @@ describe("SettingsTab", () => {
 
     expect(URL.createObjectURL).toHaveBeenCalled();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:mock");
+  });
+
+  it("shows the current baseline and saves edited values", async () => {
+    const user = userEvent.setup();
+    const onSaveBaseline = vi.fn();
+    renderSettings({ onSaveBaseline });
+
+    const hoursInput = screen.getByLabelText("稼働時間");
+    expect(hoursInput).toHaveValue(452.5);
+
+    await user.clear(hoursInput);
+    await user.type(hoursInput, "500");
+    await user.click(screen.getByRole("button", { name: "－負け" }));
+    await user.clear(screen.getByLabelText("金額"));
+    await user.type(screen.getByLabelText("金額"), "120000");
+    await user.click(screen.getByRole("button", { name: "初期値を保存" }));
+
+    expect(onSaveBaseline).toHaveBeenCalledWith({ hours: 500, diff: -120000 });
+    expect(screen.getByText("保存しました")).toBeInTheDocument();
   });
 
   it("calls onDeleteAllData when the delete-all button is clicked", async () => {
@@ -138,5 +162,30 @@ describe("SettingsTab", () => {
 
     expect(onDeleteMachines).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "ハナビを削除" })).toBeInTheDocument();
+  });
+
+  it("shows a slolab link only for machines that match a slolab article", () => {
+    renderSettings();
+
+    const link = screen.getByRole("link", { name: "ハナビをすろらぼで開く" });
+    expect(link).toHaveAttribute(
+      "href",
+      slolabMachines.find((e) => e.name === "スマスロ ハナビ")?.url,
+    );
+    expect(link.getAttribute("href")).toMatch(/^https:\/\/slolaboratory\.com\//);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(
+      screen.queryByRole("link", { name: "マイジャグラーVをすろらぼで開く" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("hides slolab links in selection mode", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+
+    await user.click(screen.getByRole("button", { name: "チェックリストで削除する機種を選ぶ" }));
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Machine, PlayType } from "../../types/domain";
 import { MachineBar } from "../common/MachineBar";
+import { SlolabLink } from "../common/SlolabLink";
 
 type Sign = "plus" | "minus";
 
@@ -9,8 +10,6 @@ type BalanceFormProps = {
   currentMachineId: string;
   onSelectMachine: (machineId: string) => void;
   onAddMachine: () => void;
-  onRenameMachine: (machineId: string) => void;
-  onDeleteMachine: (machineId: string) => void;
   onSubmit: (machineId: string, diff: number, playType: PlayType) => void;
 };
 
@@ -19,13 +18,12 @@ export function BalanceForm({
   currentMachineId,
   onSelectMachine,
   onAddMachine,
-  onRenameMachine,
-  onDeleteMachine,
   onSubmit,
 }: BalanceFormProps) {
   const [sign, setSign] = useState<Sign>("plus");
   const [amount, setAmount] = useState("");
   const [playType, setPlayType] = useState<PlayType>("hyena");
+  const currentMachineName = machines.find((m) => m.id === currentMachineId)?.name ?? "";
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -39,15 +37,18 @@ export function BalanceForm({
     <form className="balance-form" onSubmit={handleSubmit}>
       <div className="field">
         <label htmlFor="recordMachine">機種</label>
-        <MachineBar
-          id="recordMachine"
-          machines={machines}
-          currentMachineId={currentMachineId}
-          onSelect={onSelectMachine}
-          onAdd={onAddMachine}
-          onRename={onRenameMachine}
-          onDelete={onDeleteMachine}
-        />
+        <div className="field-machine">
+          <MachineBar
+            id="recordMachine"
+            machines={machines}
+            currentMachineId={currentMachineId}
+            onSelect={onSelectMachine}
+            onAdd={onAddMachine}
+          />
+          <div className="slolab-link-row">
+            <SlolabLink variant="text" machineName={currentMachineName} />
+          </div>
+        </div>
       </div>
       <div className="field">
         <span>種別</span>

@@ -53,7 +53,15 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
+  -webkit-user-select: none;
   user-select: none;
+}
+
+/* 入力欄は文字選択を許可する。bodyのuser-select:noneを引き継ぐと、iOSで日本語変換の候補が出なくなることがある */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 #root {
@@ -102,6 +110,26 @@ button, select, input {
   color: var(--ink);
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+.app-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-header-link {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 6px 0;
+}
+
+.app-header-link:active {
+  opacity: 0.6;
 }
 
 .tabs {
@@ -462,6 +490,22 @@ main {
   justify-content: flex-end;
 }
 
+.field-machine {
+  flex: 1;
+  min-width: 0;
+  margin-left: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.field-machine .machine-bar {
+  margin-left: 0;
+}
+
+.field-machine .slolab-link-row {
+  margin: 6px 0 0;
+}
+
 .field .sign-toggle {
   flex-shrink: 0;
 }
@@ -495,17 +539,26 @@ main {
 }
 
 .balance-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 20px;
+  row-gap: 4px;
   text-align: center;
   color: var(--ink-dim);
   margin-bottom: 12px;
-  font-size: 0.95rem;
+  font-size: 0.75rem;
 }
 
 .balance-summary span {
   color: var(--ink);
   font-weight: 800;
-  font-size: 1.3rem;
+  font-size: 1.1rem;
 }
+
+.balance-summary span.positive { color: var(--green); }
+.balance-summary span.negative { color: var(--red); }
 
 .record-list {
   list-style: none;
@@ -547,6 +600,7 @@ main {
   text-align: right;
   color: var(--ink-dim);
 }
+
 
 .rec-diff.positive { color: var(--green); }
 .rec-diff.negative { color: var(--red); }
@@ -735,6 +789,73 @@ main {
   background: var(--red);
 }
 
+/* 機種名入力モーダルのすろらぼ機種名候補 */
+
+.prompt-suggest-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.prompt-suggest-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.prompt-suggest-item {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.prompt-suggest-item:active {
+  background: var(--surface-soft);
+}
+
+/* すろらぼの機種解析記事へのリンク */
+
+.slolab-link-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -10px 0 8px;
+}
+
+.slolab-link-row:empty {
+  display: none;
+}
+
+.slolab-text-link {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 6px 0;
+}
+
+.slolab-text-link:active {
+  opacity: 0.6;
+}
+
+.slolab-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
 /* Calendar */
 
 .balance-calendar {
@@ -757,6 +878,14 @@ main {
   font-weight: 800;
   color: var(--ink);
 }
+
+.calendar-month-total {
+  margin-left: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-month-total.positive { color: var(--green); }
+.calendar-month-total.negative { color: var(--red); }
 
 .calendar-weekdays {
   display: grid;
@@ -803,7 +932,7 @@ main {
 }
 
 .cal-day-total {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -895,6 +1024,19 @@ main {
 
 .settings-section-title:first-child {
   margin-top: 0;
+}
+
+.settings-hint {
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  margin: -4px 0 10px;
+}
+
+.settings-saved {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--green);
+  margin: 8px 0 0;
 }
 
 .machine-manage-list {
@@ -1006,109 +1148,83 @@ main {
   box-shadow: none;
 }
 
-/* Chat tab */
+/* 累計稼働の増減(カレンダー下) */
 
-.chat-tab {
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100vh - 160px);
-}
-
-.chat-messages {
-  flex: 1;
-  margin-bottom: 12px;
-}
-
-.chat-message-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.hours-adjuster {
+  margin-top: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.chat-bubble {
-  max-width: 85%;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  box-shadow: var(--shadow-sm);
+.hours-adjuster-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.chat-bubble-user {
-  align-self: flex-end;
-  background: var(--gold-deep);
-  color: #fff;
-  border-bottom-right-radius: 4px;
-}
-
-.chat-bubble-assistant {
-  align-self: flex-start;
-  background: var(--surface);
+.hours-adjust-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
   border: 1px solid var(--border);
+  background: var(--surface-soft);
   color: var(--ink);
-  border-bottom-left-radius: 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  touch-action: manipulation;
 }
 
-.chat-bubble-pending {
+.hours-adjust-btn:active {
+  background: var(--gold-soft);
+}
+
+.hours-adjust-btn:disabled {
+  opacity: 0.4;
+}
+
+.hours-adjuster-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hours-adjuster-label {
+  font-size: 0.8rem;
   color: var(--ink-dim);
 }
 
-.chat-bubble-error {
-  align-self: flex-start;
-  background: #fdecee;
-  border: 1px solid #f6d3d8;
-  color: var(--red);
-  border-bottom-left-radius: 4px;
+.hours-adjuster-num {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
-.chat-input-form {
-  position: sticky;
-  bottom: 0;
+.hours-step-toggle {
   display: flex;
   gap: 8px;
-  padding-top: 8px;
 }
 
-.chat-input {
+.hours-step-btn {
   flex: 1;
-  min-width: 0;
-  padding: 12px 14px;
+  padding: 8px 0;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--ink);
-  font-size: 1rem;
-  box-shadow: var(--shadow-sm);
-  text-align: left;
-}
-
-.chat-input:focus-visible {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px var(--gold-soft);
-}
-
-.chat-send-btn {
-  padding: 0 20px;
-  border-radius: var(--radius-sm);
-  border: none;
-  background: linear-gradient(135deg, #d9ad3f, #c9992e);
-  color: var(--ink);
+  color: var(--ink-dim);
+  font-size: 0.85rem;
   font-weight: 700;
-  font-size: 1rem;
-  box-shadow: 0 6px 16px rgba(201, 153, 46, .35);
 }
 
-.chat-send-btn:active {
-  transform: scale(.97);
-  box-shadow: var(--shadow-sm);
-}
-
-.chat-send-btn:disabled {
-  opacity: 0.5;
-  box-shadow: none;
+.hours-step-btn.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
 }

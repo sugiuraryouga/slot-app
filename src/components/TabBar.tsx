@@ -1,4 +1,4 @@
-export type TabKey = "counter" | "balance" | "chat" | "settings";
+export type TabKey = "counter" | "balance" | "settings";
 
 type TabBarProps = {
   activeTab: TabKey;
@@ -8,7 +8,6 @@ type TabBarProps = {
 const TABS: { key: TabKey; label: string }[] = [
   { key: "balance", label: "収支" },
   { key: "counter", label: "カウンター" },
-  { key: "chat", label: "チャット" },
 ];
 
 export function TabBar({ activeTab, onChange }: TabBarProps) {

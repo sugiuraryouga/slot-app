@@ -1,5 +1,6 @@
 import type { Machine, SessionSlice } from "../../types/domain";
 import { MachineBar } from "../common/MachineBar";
+import { SlolabLink } from "../common/SlolabLink";
 import { EventGrid } from "./EventGrid";
 import { RotationInput } from "./RotationInput";
 
@@ -9,8 +10,6 @@ type CounterTabProps = {
   currentMachineId: string;
   onSelectMachine: (id: string) => void;
   onAddMachine: () => void;
-  onRenameMachine: (id: string) => void;
-  onDeleteMachine: (id: string) => void;
   onAddEventButton: () => void;
   onRenameEventButton: (id: string) => void;
   onDeleteEventButton: (id: string) => void;
@@ -27,8 +26,6 @@ export function CounterTab({
   currentMachineId,
   onSelectMachine,
   onAddMachine,
-  onRenameMachine,
-  onDeleteMachine,
   onAddEventButton,
   onRenameEventButton,
   onDeleteEventButton,
@@ -45,9 +42,10 @@ export function CounterTab({
         currentMachineId={currentMachineId}
         onSelect={onSelectMachine}
         onAdd={onAddMachine}
-        onRename={onRenameMachine}
-        onDelete={onDeleteMachine}
       />
+      <div className="slolab-link-row">
+        <SlolabLink variant="text" machineName={currentMachine.name} />
+      </div>
       <RotationInput value={session.rotation} onChange={onRotationChange} />
       <EventGrid
         buttons={currentMachine.buttons}

@@ -17,6 +17,7 @@ export function ModalHost({ dialog }: ModalHostProps) {
         title={dialogState?.type === "prompt" ? dialogState.config.title : ""}
         initialValue={dialogState?.type === "prompt" ? dialogState.config.initialValue : undefined}
         placeholder={dialogState?.type === "prompt" ? dialogState.config.placeholder : undefined}
+        suggest={dialogState?.type === "prompt" ? dialogState.config.suggest : false}
         onSubmit={submitPrompt}
         onCancel={cancelPrompt}
       />

@@ -4,6 +4,8 @@ export type PromptConfig = {
   title: string;
   initialValue?: string;
   placeholder?: string;
+  // trueのとき、入力に応じてすろらぼの公式機種名を候補表示する
+  suggest?: boolean;
 };
 
 export type ConfirmConfig = {

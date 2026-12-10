@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { shiftMonth } from "../../lib/date";
-import { formatDiff } from "../../lib/format";
+import { localDateString, shiftMonth } from "../../lib/date";
+import { formatAmount, formatDiff } from "../../lib/format";
 import { buildMachineBreakdown, type MachineBreakdownRow } from "../../lib/machineBreakdown";
 import type { BalanceRecord, Machine, PlayType } from "../../types/domain";
 import { BalanceCalendar } from "./BalanceCalendar";
 import { BalanceForm } from "./BalanceForm";
+import { HoursAdjuster } from "./HoursAdjuster";
 import { MachineBreakdownList } from "./MachineBreakdownList";
 import { MachineDetail } from "./MachineDetail";
 import { RecordList } from "./RecordList";
@@ -14,34 +15,37 @@ type BalanceView = "calendar" | "byMachine";
 type BalanceTabProps = {
   records: BalanceRecord[];
   total: number;
+  totalHours: number;
+  hourlyRate: number | null;
   dailyTotals: Record<string, number>;
   machines: Machine[];
   currentMachineId: string;
   onSelectMachine: (machineId: string) => void;
   onAddMachine: () => void;
-  onRenameMachine: (machineId: string) => void;
-  onDeleteMachine: (machineId: string) => void;
   onAddRecord: (date: string, machineId: string, diff: number, playType: PlayType) => void;
   onDeleteRecord: (id: string) => void;
+  onAdjustHours: (delta: number) => void;
 };
 
 export function BalanceTab({
   records,
   total,
+  totalHours,
+  hourlyRate,
   dailyTotals,
   machines,
   currentMachineId,
   onSelectMachine,
   onAddMachine,
-  onRenameMachine,
-  onDeleteMachine,
   onAddRecord,
   onDeleteRecord,
+  onAdjustHours,
 }: BalanceTabProps) {
   const now = new Date();
   const [viewYear, setViewYear] = useState(now.getFullYear());
   const [viewMonth, setViewMonth] = useState(now.getMonth() + 1);
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  // 収支タブを開いたら当日の入力画面から始める(‹でカレンダーへ)
+  const [selectedDate, setSelectedDate] = useState<string | null>(() => localDateString());
   const [view, setView] = useState<BalanceView>("calendar");
   const [selectedBreakdownRow, setSelectedBreakdownRow] = useState<MachineBreakdownRow | null>(
     null,
@@ -76,8 +80,6 @@ export function BalanceTab({
           currentMachineId={currentMachineId}
           onSelectMachine={onSelectMachine}
           onAddMachine={onAddMachine}
-          onRenameMachine={onRenameMachine}
-          onDeleteMachine={onDeleteMachine}
           onSubmit={(machineId, diff, playType) =>
             onAddRecord(selectedDate, machineId, diff, playType)
           }
@@ -90,7 +92,20 @@ export function BalanceTab({
   return (
     <section className="tab-panel active">
       <div className="balance-summary">
-        累計収支: <span>{formatDiff(total)}</span>
+        <div>
+          累計収支:{" "}
+          <span className={total >= 0 ? "positive" : "negative"}>{formatAmount(total)}</span>
+        </div>
+        <div>
+          時給:{" "}
+          {hourlyRate === null ? (
+            <span>-</span>
+          ) : (
+            <span className={hourlyRate >= 0 ? "positive" : "negative"}>
+              {formatAmount(hourlyRate)}
+            </span>
+          )}
+        </div>
       </div>
       <div className="view-toggle">
         <button
@@ -109,22 +124,25 @@ export function BalanceTab({
         </button>
       </div>
       {view === "calendar" ? (
-        <BalanceCalendar
-          year={viewYear}
-          month={viewMonth}
-          dailyTotals={dailyTotals}
-          onSelectDate={setSelectedDate}
-          onPrevMonth={() => {
-            const shifted = shiftMonth(viewYear, viewMonth, -1);
-            setViewYear(shifted.year);
-            setViewMonth(shifted.month);
-          }}
-          onNextMonth={() => {
-            const shifted = shiftMonth(viewYear, viewMonth, 1);
-            setViewYear(shifted.year);
-            setViewMonth(shifted.month);
-          }}
-        />
+        <>
+          <BalanceCalendar
+            year={viewYear}
+            month={viewMonth}
+            dailyTotals={dailyTotals}
+            onSelectDate={setSelectedDate}
+            onPrevMonth={() => {
+              const shifted = shiftMonth(viewYear, viewMonth, -1);
+              setViewYear(shifted.year);
+              setViewMonth(shifted.month);
+            }}
+            onNextMonth={() => {
+              const shifted = shiftMonth(viewYear, viewMonth, 1);
+              setViewYear(shifted.year);
+              setViewMonth(shifted.month);
+            }}
+          />
+          <HoursAdjuster totalHours={totalHours} onAdjust={onAdjustHours} />
+        </>
       ) : selectedBreakdownRow ? (
         <MachineDetail
           machineName={selectedBreakdownRow.name}

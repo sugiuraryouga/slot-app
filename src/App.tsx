@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import { TabBar, type TabKey } from "./components/TabBar";
 import { BalanceTab } from "./components/balance/BalanceTab";
-import { ChatTab } from "./components/chat/ChatTab";
 import { CounterTab } from "./components/counter/CounterTab";
 import { ModalHost } from "./components/modal/ModalHost";
 import { SettingsTab } from "./components/settings/SettingsTab";
@@ -107,7 +106,7 @@ export function App() {
     const confirmed = await dialog.openConfirm({
       title: "全データを削除",
       message:
-        "登録されている全ての機種・カウントボタン・収支記録を削除します。この操作は元に戻せません。",
+        "登録されている全ての機種・カウントボタン・収支記録・稼働時間を削除し、収支の初期値もリセットします。この操作は元に戻せません。",
       danger: true,
     });
     if (!confirmed) return;
@@ -125,8 +124,6 @@ export function App() {
         currentMachineId={machinesStore.currentMachineId}
         onSelectMachine={machinesStore.selectMachine}
         onAddMachine={machinesStore.addMachine}
-        onRenameMachine={machinesStore.renameMachine}
-        onDeleteMachine={machinesStore.deleteMachine}
         onAddEventButton={machinesStore.addEventButton}
         onRenameEventButton={machinesStore.renameEventButton}
         onDeleteEventButton={machinesStore.deleteEventButton}
@@ -142,24 +139,27 @@ export function App() {
       <BalanceTab
         records={recordsStore.records}
         total={recordsStore.total}
+        totalHours={recordsStore.totalHours}
+        hourlyRate={recordsStore.hourlyRate}
         dailyTotals={recordsStore.dailyTotals}
         machines={machinesStore.machines}
         currentMachineId={machinesStore.currentMachineId}
         onSelectMachine={machinesStore.selectMachine}
         onAddMachine={machinesStore.addMachine}
-        onRenameMachine={machinesStore.renameMachine}
-        onDeleteMachine={machinesStore.deleteMachine}
         onAddRecord={recordsStore.addRecord}
         onDeleteRecord={recordsStore.deleteRecord}
+        onAdjustHours={recordsStore.adjustHours}
       />
     );
-  } else if (activeTab === "chat") {
-    content = <ChatTab machines={machinesStore.machines} records={recordsStore.records} />;
   } else {
     content = (
       <SettingsTab
         machines={machinesStore.machines}
         records={recordsStore.records}
+        dailyHours={recordsStore.dailyHours}
+        baseline={recordsStore.baseline}
+        addedHours={recordsStore.addedHours}
+        onSaveBaseline={recordsStore.setBaseline}
         onAddMachine={machinesStore.addMachine}
         onRenameMachine={machinesStore.renameMachine}
         onDeleteMachine={machinesStore.deleteMachine}
@@ -173,7 +173,17 @@ export function App() {
     <div className="app-shell">
       <header className="app-header">
         <div className="app-header-top">
-          <h1>カウントアプリ</h1>
+          <div className="app-title-group">
+            <h1>カウントアプリ</h1>
+            <a
+              className="app-header-link"
+              href="https://slolaboratory.com/top/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              すろらぼ ↗
+            </a>
+          </div>
           <button
             type="button"
             className="icon-btn"

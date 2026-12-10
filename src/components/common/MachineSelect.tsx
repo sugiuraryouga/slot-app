@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useImeSafeQuery } from "../../hooks/useImeSafeQuery";
 import type { Machine } from "../../types/domain";
 
 type MachineSelectProps = {
@@ -10,20 +11,18 @@ type MachineSelectProps = {
 
 export function MachineSelect({ machines, value, onChange, id }: MachineSelectProps) {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  const { query, inputProps, reset } = useImeSafeQuery();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const current = machines.find((m) => m.id === value);
   const trimmedQuery = query.trim();
-  const filtered = trimmedQuery
-    ? machines.filter((m) => m.name.includes(trimmedQuery))
-    : machines;
+  const filtered = trimmedQuery ? machines.filter((m) => m.name.includes(trimmedQuery)) : machines;
 
   useEffect(() => {
     if (!open) return;
-    setQuery("");
+    reset();
     inputRef.current?.focus();
-  }, [open]);
+  }, [open, reset]);
 
   useEffect(() => {
     if (!open) return;
@@ -65,9 +64,8 @@ export function MachineSelect({ machines, value, onChange, id }: MachineSelectPr
               ref={inputRef}
               className="app-modal-input machine-select-search"
               type="text"
-              value={query}
               placeholder="機種名で検索"
-              onChange={(e) => setQuery(e.target.value)}
+              {...inputProps}
             />
             <ul className="machine-select-list">
               {filtered.length === 0 && (

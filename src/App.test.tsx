@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
 import machineList from "./data/machineList.json";
+import { localDateString } from "./lib/date";
 
 function pointerEventInit(): PointerEventInit {
   return { pointerId: 1, isPrimary: true };
@@ -33,6 +34,26 @@ beforeEach(() => {
 });
 
 describe("App", () => {
+  it("opens the balance tab on today's entry screen and can go back to the calendar", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.getByRole("heading", { name: localDateString() })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "記録を追加" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "カレンダーに戻る" }));
+    expect(screen.getByRole("button", { name: "稼働を増やす" })).toBeInTheDocument();
+  });
+
+  it("links to slolaboratory.com/top/ next to the title, opening in a new tab", () => {
+    render(<App />);
+
+    const link = screen.getByRole("link", { name: "すろらぼ ↗" });
+    expect(link).toHaveAttribute("href", "https://slolaboratory.com/top/");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
   it("keeps session counts independent per machine when switching", async () => {
     const user = userEvent.setup();
     render(<App />);

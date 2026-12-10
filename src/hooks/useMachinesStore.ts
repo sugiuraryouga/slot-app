@@ -48,6 +48,7 @@ export function useMachinesStore({
     const name = await dialog.openPrompt({
       title: "機種を追加",
       placeholder: "例: マイジャグラーV",
+      suggest: true,
     });
     if (name === null) return;
     const newMachine: Machine = { id: uid(), name, buttons: [] };
@@ -66,6 +67,7 @@ export function useMachinesStore({
       const name = await dialog.openPrompt({
         title: "機種名を変更",
         initialValue: target.name,
+        suggest: true,
       });
       if (name === null) return;
       setMachines((prev) => {

@@ -1,5 +1,5 @@
 import { buildMonthCells, localDateString } from "../../lib/date";
-import { formatDiff } from "../../lib/format";
+import { formatAmount } from "../../lib/format";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -22,6 +22,9 @@ export function BalanceCalendar({
 }: BalanceCalendarProps) {
   const cells = buildMonthCells(year, month);
   const today = localDateString();
+  const monthPrefix = `${year}-${String(month).padStart(2, "0")}-`;
+  const monthDates = Object.keys(dailyTotals).filter((d) => d.startsWith(monthPrefix));
+  const monthTotal = monthDates.reduce((sum, d) => sum + dailyTotals[d], 0);
 
   return (
     <div className="balance-calendar">
@@ -31,6 +34,14 @@ export function BalanceCalendar({
         </button>
         <span className="calendar-title">
           {year}年{month}月
+          {monthDates.length > 0 && (
+            <span
+              className={`calendar-month-total ${monthTotal >= 0 ? "positive" : "negative"}`}
+              aria-label="月間収支"
+            >
+              {formatAmount(monthTotal)}
+            </span>
+          )}
         </span>
         <button type="button" className="icon-btn" aria-label="次の月" onClick={onNextMonth}>
           ›
@@ -55,7 +66,7 @@ export function BalanceCalendar({
               <span className="cal-day-num">{Number(cell.date.slice(-2))}</span>
               {total !== undefined && (
                 <span className={`cal-day-total ${total >= 0 ? "positive" : "negative"}`}>
-                  {formatDiff(total)}
+                  {formatAmount(total)}
                 </span>
               )}
             </button>

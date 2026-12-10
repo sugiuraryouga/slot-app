@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Machine } from "../../types/domain";
+import slolabMachines from "../../data/slolabMachines.json";
 import { BalanceForm } from "./BalanceForm";
 
 const machines: Machine[] = [
@@ -15,8 +16,6 @@ function renderForm(overrides: Partial<Parameters<typeof BalanceForm>[0]> = {}) 
     currentMachineId: "m1",
     onSelectMachine: vi.fn(),
     onAddMachine: vi.fn(),
-    onRenameMachine: vi.fn(),
-    onDeleteMachine: vi.fn(),
     onSubmit: vi.fn(),
     ...overrides,
   };
@@ -81,17 +80,11 @@ describe("BalanceForm", () => {
     expect(onAddMachine).toHaveBeenCalled();
   });
 
-  it("calls onRenameMachine and onDeleteMachine for the current machine", async () => {
-    const user = userEvent.setup();
-    const onRenameMachine = vi.fn();
-    const onDeleteMachine = vi.fn();
-    renderForm({ onRenameMachine, onDeleteMachine });
+  it("does not show rename or delete buttons for machines", () => {
+    renderForm();
 
-    await user.click(screen.getByRole("button", { name: "機種名を変更" }));
-    await user.click(screen.getByRole("button", { name: "機種を削除" }));
-
-    expect(onRenameMachine).toHaveBeenCalledWith("m1");
-    expect(onDeleteMachine).toHaveBeenCalledWith("m1");
+    expect(screen.queryByRole("button", { name: "機種名を変更" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "機種を削除" })).not.toBeInTheDocument();
   });
 
   it("clears the amount after submit", async () => {
@@ -102,5 +95,19 @@ describe("BalanceForm", () => {
     await user.click(screen.getByRole("button", { name: "記録を追加" }));
 
     expect(screen.getByLabelText("金額")).toHaveValue(null);
+  });
+
+  it("links the selected machine to its slolab article below the machine select", () => {
+    renderForm({ machines: [{ id: "m1", name: "スマスロ 獣王", buttons: [] }] });
+
+    const link = screen.getByRole("link", { name: "スマスロ 獣王をすろらぼで開く" });
+    const expectedUrl = slolabMachines.find((e) => e.name === "スマスロ 獣王")?.url;
+    expect(link).toHaveAttribute("href", expectedUrl);
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
+  it("shows no slolab link when the selected machine has no matching article", () => {
+    renderForm({ machines: [{ id: "m1", name: "存在しないテスト機種", buttons: [] }] });
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });

@@ -12,14 +12,7 @@ const machines: Machine[] = [
 describe("MachineBar", () => {
   it("lists all machines with the current one selected", () => {
     render(
-      <MachineBar
-        machines={machines}
-        currentMachineId="m2"
-        onSelect={vi.fn()}
-        onAdd={vi.fn()}
-        onRename={vi.fn()}
-        onDelete={vi.fn()}
-      />,
+      <MachineBar machines={machines} currentMachineId="m2" onSelect={vi.fn()} onAdd={vi.fn()} />,
     );
     expect(screen.getByLabelText("機種")).toHaveTextContent("機種2");
   });
@@ -28,14 +21,7 @@ describe("MachineBar", () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
     render(
-      <MachineBar
-        machines={machines}
-        currentMachineId="m1"
-        onSelect={onSelect}
-        onAdd={vi.fn()}
-        onRename={vi.fn()}
-        onDelete={vi.fn()}
-      />,
+      <MachineBar machines={machines} currentMachineId="m1" onSelect={onSelect} onAdd={vi.fn()} />,
     );
 
     await user.click(screen.getByLabelText("機種"));
@@ -43,29 +29,18 @@ describe("MachineBar", () => {
     expect(onSelect).toHaveBeenCalledWith("m2");
   });
 
-  it("calls onAdd, onRename, and onDelete for the current machine", async () => {
+  it("shows only the add button and calls onAdd", async () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
-    const onRename = vi.fn();
-    const onDelete = vi.fn();
     render(
-      <MachineBar
-        machines={machines}
-        currentMachineId="m1"
-        onSelect={vi.fn()}
-        onAdd={onAdd}
-        onRename={onRename}
-        onDelete={onDelete}
-      />,
+      <MachineBar machines={machines} currentMachineId="m1" onSelect={vi.fn()} onAdd={onAdd} />,
     );
 
     await user.click(screen.getByRole("button", { name: "機種を追加" }));
-    await user.click(screen.getByRole("button", { name: "機種名を変更" }));
-    await user.click(screen.getByRole("button", { name: "機種を削除" }));
 
     expect(onAdd).toHaveBeenCalledTimes(1);
-    expect(onRename).toHaveBeenCalledWith("m1");
-    expect(onDelete).toHaveBeenCalledWith("m1");
+    expect(screen.queryByRole("button", { name: "機種名を変更" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "機種を削除" })).not.toBeInTheDocument();
   });
 
   it("forwards the id prop to the machine select trigger", () => {
@@ -76,8 +51,6 @@ describe("MachineBar", () => {
         currentMachineId="m1"
         onSelect={vi.fn()}
         onAdd={vi.fn()}
-        onRename={vi.fn()}
-        onDelete={vi.fn()}
       />,
     );
     expect(screen.getByLabelText("機種")).toHaveAttribute("id", "recordMachine");

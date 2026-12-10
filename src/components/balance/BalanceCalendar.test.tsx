@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { BalanceCalendar } from "./BalanceCalendar";
@@ -32,7 +32,58 @@ describe("BalanceCalendar", () => {
       />,
     );
 
-    expect(screen.getByText("+1,500")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("button", { name: /^21/ })).getByText("1,500"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the month total next to the title, counting only that month's days", () => {
+    render(
+      <BalanceCalendar
+        year={2026}
+        month={7}
+        dailyTotals={{ "2026-07-01": 30000, "2026-07-15": -50000, "2026-08-01": 99999 }}
+        onSelectDate={vi.fn()}
+        onPrevMonth={vi.fn()}
+        onNextMonth={vi.fn()}
+      />,
+    );
+
+    const monthTotal = screen.getByLabelText("月間収支");
+    expect(monthTotal).toHaveTextContent("20,000");
+    expect(monthTotal).toHaveClass("negative");
+  });
+
+  it("hides the month total when the month has no records", () => {
+    render(
+      <BalanceCalendar
+        year={2026}
+        month={7}
+        dailyTotals={{ "2026-08-01": 1000 }}
+        onSelectDate={vi.fn()}
+        onPrevMonth={vi.fn()}
+        onNextMonth={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByLabelText("月間収支")).not.toBeInTheDocument();
+  });
+
+  it("shows a losing day without a sign, distinguished only by color class", () => {
+    render(
+      <BalanceCalendar
+        year={2026}
+        month={7}
+        dailyTotals={{ "2026-07-21": -1000 }}
+        onSelectDate={vi.fn()}
+        onPrevMonth={vi.fn()}
+        onNextMonth={vi.fn()}
+      />,
+    );
+
+    expect(within(screen.getByRole("button", { name: /^21/ })).getByText("1,000")).toHaveClass(
+      "negative",
+    );
   });
 
   it("calls onSelectDate with the clicked date", async () => {
