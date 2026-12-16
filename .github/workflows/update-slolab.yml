@@ -1,0 +1,35 @@
+name: すろらぼ機種一覧の更新
+
+on:
+  schedule:
+    - cron: "17 21 * * *" # 日本時間 06:17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update-slolab
+
+jobs:
+  update:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm run slolab:update
+      - name: 機種一覧に変更があればコミットしてプッシュ
+        run: |
+          file=src/data/slolabMachines.json
+          if git diff --quiet -- "$file"; then
+            echo "機種一覧に変更はありません"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$file"
+          git commit -m "すろらぼの機種一覧を更新"
+          git push

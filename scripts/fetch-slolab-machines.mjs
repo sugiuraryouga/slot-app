@@ -1,6 +1,6 @@
 // すろらぼ(slolaboratory.com)の機種解析記事一覧を取得し、
 // src/data/slolabMachines.json(機種名と記事URLの静的スナップショット)を生成する。
-// 実行: npm run slolab:update (デプロイ前に手動で実行する想定)
+// 実行: npm run slolab:update (GitHub Actionsで毎日実行、手動実行も可)
 import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,20 +40,30 @@ function toPlainTitle(rendered) {
 
 async function fetchPage(page) {
   const url = `${API}?categories=${CATEGORY_ID}&per_page=100&page=${page}&_fields=title,link`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
   if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
-  const totalPages = Number(res.headers.get("x-wp-totalpages") ?? "1");
+  const totalPages = Number(res.headers.get("x-wp-totalpages"));
+  const total = Number(res.headers.get("x-wp-total"));
+  if (!Number.isSafeInteger(total) || total < 1 || totalPages !== Math.ceil(total / 100)) {
+    throw new Error("記事の総件数またはページ数が不正です");
+  }
   const posts = await res.json();
-  return { posts, totalPages };
+  return { posts, totalPages, total };
 }
 
 async function main() {
   const rows = [];
   let totalPages = 1;
+  let expectedTotal;
   for (let page = 1; page <= totalPages; page++) {
     const result = await fetchPage(page);
+    expectedTotal ??= result.total;
+    if (result.total !== expectedTotal) throw new Error("取得中に記事の総件数が変わりました");
     totalPages = result.totalPages;
     for (const post of result.posts) {
+      if (new URL(post.link).origin !== new URL(API).origin) {
+        throw new Error("すろらぼ以外の記事URLが含まれています");
+      }
       rows.push({ name: toPlainTitle(post.title.rendered), url: post.link });
     }
   }
@@ -72,6 +82,10 @@ async function main() {
     if (row.name && row.url && !byUrl.has(row.url)) byUrl.set(row.url, row);
   }
   const entries = [...byUrl.values()].sort((a, b) => a.name.localeCompare(b.name, "ja"));
+
+  if (entries.length !== expectedTotal) {
+    throw new Error(`記事の重複または欠落があります(${entries.length}件 / ${expectedTotal}件)`);
+  }
 
   if (entries.length < MIN_ROWS) {
     throw new Error(
