@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import machineList from "./data/machineList.json";
 import { localDateString } from "./lib/date";
@@ -74,6 +74,54 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: machineList[0] }));
     expect(screen.getByText("強チェリー")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
+  });
+
+  it("undoes only the last +1 once, per machine", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const countOf = (name: string) =>
+      (screen.getByText(name).closest(".event-btn") as HTMLElement).querySelector(".ev-count")
+        ?.textContent;
+    const undo = () => screen.getByRole("button", { name: "直前の1回を戻す" });
+
+    await user.click(screen.getByRole("button", { name: "カウンター" }));
+    await addEventButton(user, "ベル");
+    await addEventButton(user, "チェリー");
+    expect(undo()).toBeDisabled();
+
+    tapCard("ベル");
+    tapCard("チェリー");
+    expect(document.querySelector(".undo-bar-name")).toHaveTextContent("チェリー 1回");
+
+    await user.click(undo());
+    expect(countOf("ベル")).toBe("1");
+    expect(countOf("チェリー")).toBe("0");
+    expect(undo()).toBeDisabled();
+    expect(screen.getByText("戻せる操作はありません")).toBeInTheDocument();
+  });
+
+  it("forgets the undo target after a long-press decrement", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "カウンター" }));
+      await addEventButton(user, "ベル");
+      tapCard("ベル");
+      tapCard("ベル");
+
+      const card = screen.getByText("ベル").closest(".event-btn") as HTMLElement;
+      fireEvent.pointerDown(card, pointerEventInit());
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      fireEvent.pointerUp(card, pointerEventInit());
+
+      expect(card.querySelector(".ev-count")?.textContent).toBe("1");
+      expect(screen.getByRole("button", { name: "直前の1回を戻す" })).toBeDisabled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("resets session state but keeps persisted machines across a simulated reload", async () => {

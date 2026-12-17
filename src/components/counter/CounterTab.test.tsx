@@ -20,6 +20,8 @@ function renderCounter(machine: Machine) {
       onIncrement={vi.fn()}
       onDecrement={vi.fn()}
       onResetAll={vi.fn()}
+      undoTarget={null}
+      onUndo={vi.fn()}
     />,
   );
 }

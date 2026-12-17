@@ -1228,3 +1228,138 @@ main {
   border-color: var(--gold);
   color: #fff;
 }
+
+/* 直前の1回を戻す(カウントボタン群の下) */
+
+.undo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 14px;
+  padding: 10px 12px 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.undo-bar-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.undo-bar-label {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}
+
+.undo-bar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.undo-btn {
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--gold-soft);
+  color: var(--gold-deep);
+  font-size: 0.9rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.undo-btn:active {
+  transform: scale(.97);
+}
+
+.undo-btn:disabled {
+  opacity: 0.4;
+  transform: none;
+}
+
+/* 月内の収支推移(カレンダー下) */
+
+.month-trend {
+  margin-top: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.month-trend-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.month-trend-title {
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}
+
+.month-trend-final {
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-trend .positive { color: var(--green); }
+.month-trend .negative { color: var(--red); }
+
+.month-trend-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+  background: var(--surface-soft);
+  border-radius: 8px;
+}
+
+.month-trend-zero {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.month-trend-line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.month-trend-dot.positive { fill: var(--green); }
+.month-trend-dot.negative { fill: var(--red); }
+
+.month-trend-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--ink-dim);
+}
+
+.month-trend-note {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}
+
+.month-trend-note span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

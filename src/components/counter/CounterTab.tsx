@@ -3,6 +3,7 @@ import { MachineBar } from "../common/MachineBar";
 import { SlolabLink } from "../common/SlolabLink";
 import { EventGrid } from "./EventGrid";
 import { RotationInput } from "./RotationInput";
+import { UndoBar } from "./UndoBar";
 
 type CounterTabProps = {
   machines: Machine[];
@@ -18,6 +19,8 @@ type CounterTabProps = {
   onIncrement: (buttonId: string) => void;
   onDecrement: (buttonId: string) => void;
   onResetAll: () => void;
+  undoTarget: { name: string; count: number } | null;
+  onUndo: () => void;
 };
 
 export function CounterTab({
@@ -34,6 +37,8 @@ export function CounterTab({
   onIncrement,
   onDecrement,
   onResetAll,
+  undoTarget,
+  onUndo,
 }: CounterTabProps) {
   return (
     <section className="tab-panel active">
@@ -55,6 +60,7 @@ export function CounterTab({
         onRename={onRenameEventButton}
         onDelete={onDeleteEventButton}
       />
+      {currentMachine.buttons.length > 0 && <UndoBar target={undoTarget} onUndo={onUndo} />}
       <button type="button" className="add-event-btn" onClick={onAddEventButton}>
         ＋ カウントボタンを追加
       </button>

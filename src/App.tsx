@@ -15,6 +15,18 @@ export function App() {
   const [activeTab, setActiveTab] = useState<TabKey>("balance");
   const [tabResetKey, setTabResetKey] = useState(0);
   const [sessionState, setSessionState] = useState<SessionState>({});
+  // 機種ID → 直前に+1したボタンID。「直前の1回を戻す」の対象。カウントと同じく永続化しない
+  const [lastIncrement, setLastIncrement] = useState<Record<string, string>>({});
+
+  const forgetLastIncrement = useCallback((machineId: string, buttonId?: string) => {
+    setLastIncrement((prev) => {
+      if (!(machineId in prev)) return prev;
+      if (buttonId !== undefined && prev[machineId] !== buttonId) return prev;
+      const next = { ...prev };
+      delete next[machineId];
+      return next;
+    });
+  }, []);
 
   function handleTabChange(tab: TabKey) {
     setActiveTab(tab);
@@ -23,24 +35,32 @@ export function App() {
 
   const dialog = useDialog();
 
-  const handleMachineDeleted = useCallback((machineId: string) => {
-    setSessionState((prev) => {
-      if (!(machineId in prev)) return prev;
-      const next = { ...prev };
-      delete next[machineId];
-      return next;
-    });
-  }, []);
+  const handleMachineDeleted = useCallback(
+    (machineId: string) => {
+      setSessionState((prev) => {
+        if (!(machineId in prev)) return prev;
+        const next = { ...prev };
+        delete next[machineId];
+        return next;
+      });
+      forgetLastIncrement(machineId);
+    },
+    [forgetLastIncrement],
+  );
 
-  const handleEventButtonDeleted = useCallback((machineId: string, buttonId: string) => {
-    setSessionState((prev) => {
-      const slice = prev[machineId];
-      if (!slice || !(buttonId in slice.events)) return prev;
-      const nextEvents = { ...slice.events };
-      delete nextEvents[buttonId];
-      return { ...prev, [machineId]: { ...slice, events: nextEvents } };
-    });
-  }, []);
+  const handleEventButtonDeleted = useCallback(
+    (machineId: string, buttonId: string) => {
+      forgetLastIncrement(machineId, buttonId);
+      setSessionState((prev) => {
+        const slice = prev[machineId];
+        if (!slice || !(buttonId in slice.events)) return prev;
+        const nextEvents = { ...slice.events };
+        delete nextEvents[buttonId];
+        return { ...prev, [machineId]: { ...slice, events: nextEvents } };
+      });
+    },
+    [forgetLastIncrement],
+  );
 
   const machinesStore = useMachinesStore({
     dialog,
@@ -60,6 +80,7 @@ export function App() {
   }
 
   function handleIncrement(buttonId: string) {
+    setLastIncrement((prev) => ({ ...prev, [currentMachineId]: buttonId }));
     setSessionState((prev) => {
       const slice = prev[currentMachineId] ?? EMPTY_SESSION;
       const current = slice.events[buttonId] ?? 0;
@@ -73,7 +94,20 @@ export function App() {
     });
   }
 
+  // 長押しの-1(手動の修正)。直前の+1はもう戻す対象にしない
   function handleDecrement(buttonId: string) {
+    forgetLastIncrement(currentMachineId);
+    applyDecrement(buttonId);
+  }
+
+  function handleUndo() {
+    const buttonId = lastIncrement[currentMachineId];
+    if (buttonId === undefined) return;
+    forgetLastIncrement(currentMachineId);
+    applyDecrement(buttonId);
+  }
+
+  function applyDecrement(buttonId: string) {
     setSessionState((prev) => {
       const slice = prev[currentMachineId] ?? EMPTY_SESSION;
       const current = slice.events[buttonId] ?? 0;
@@ -94,6 +128,7 @@ export function App() {
       danger: true,
     });
     if (!confirmed) return;
+    forgetLastIncrement(currentMachineId);
     setSessionState((prev) => {
       const slice = prev[currentMachineId] ?? EMPTY_SESSION;
       const resetEvents: Record<string, number> = {};
@@ -113,7 +148,14 @@ export function App() {
     machinesStore.resetMachines();
     recordsStore.resetRecords();
     setSessionState({});
+    setLastIncrement({});
   }
+
+  const undoButtonId = lastIncrement[currentMachineId];
+  const undoButton = machinesStore.currentMachine.buttons.find((b) => b.id === undoButtonId);
+  const undoTarget = undoButton
+    ? { name: undoButton.name, count: session.events[undoButton.id] ?? 0 }
+    : null;
 
   let content: React.ReactNode;
   if (activeTab === "counter") {
@@ -132,6 +174,8 @@ export function App() {
         onIncrement={handleIncrement}
         onDecrement={handleDecrement}
         onResetAll={handleResetAll}
+        undoTarget={undoTarget}
+        onUndo={handleUndo}
       />
     );
   } else if (activeTab === "balance") {

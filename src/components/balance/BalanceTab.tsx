@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { localDateString, shiftMonth } from "../../lib/date";
 import { formatAmount, formatDiff } from "../../lib/format";
-import { buildMachineBreakdown, type MachineBreakdownRow } from "../../lib/machineBreakdown";
+import { type MachineBreakdownRow, buildMachineBreakdown } from "../../lib/machineBreakdown";
 import type { BalanceRecord, Machine, PlayType } from "../../types/domain";
 import { BalanceCalendar } from "./BalanceCalendar";
 import { BalanceForm } from "./BalanceForm";
 import { HoursAdjuster } from "./HoursAdjuster";
 import { MachineBreakdownList } from "./MachineBreakdownList";
 import { MachineDetail } from "./MachineDetail";
+import { MonthTrendChart } from "./MonthTrendChart";
 import { RecordList } from "./RecordList";
 
 type BalanceView = "calendar" | "byMachine";
@@ -142,6 +143,7 @@ export function BalanceTab({
             }}
           />
           <HoursAdjuster totalHours={totalHours} onAdjust={onAdjustHours} />
+          <MonthTrendChart year={viewYear} month={viewMonth} dailyTotals={dailyTotals} />
         </>
       ) : selectedBreakdownRow ? (
         <MachineDetail
